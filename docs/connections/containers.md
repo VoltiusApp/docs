@@ -9,7 +9,7 @@ icon: lucide/container
 The Docker panel — containers on the connected host over the existing SSH channel, with start/stop/logs/exec per row.
 ///
 
-Manage Docker containers and Proxmox VE LXC containers from the right-side rail without leaving your terminal session.
+Manage Docker containers, Kubernetes pods and Proxmox VE LXC containers from the right-side rail without leaving your terminal session.
 
 ## Where
 
@@ -18,6 +18,7 @@ Voltius exposes container management as plugin panels on any active session:
 | Panel | Available when | Target |
 | --- | --- | --- |
 | **Docker** | Docker is available locally or on the connected SSH host | Docker daemon for the current session |
+| **Kubernetes** | `kubectl` is installed locally or on the connected SSH host, with a current context | Pods of the cluster that `kubectl` reaches |
 | **Proxmox** | Any SSH session; lists containers once the host is detected as Proxmox VE | LXC containers on that Proxmox node |
 
 Docker works for both local terminals and SSH sessions. Remote Docker access uses the existing SSH channel, so you do not need to expose the Docker socket or switch Docker contexts.
@@ -39,6 +40,31 @@ Exec terminals open as normal Voltius tabs, with the same split panes, broadcast
 
 !!! tip
     For remote hosts, no Docker context switching is needed — Voltius proxies Docker operations over the active SSH connection.
+
+## Kubernetes
+
+![The Kubernetes panel listing pods by namespace, one pod opened to show its containers' actions](../assets/screenshots/kubernetes.png){ .voltius-shot }
+/// caption
+The Kubernetes panel — pods grouped by namespace with their status, ready containers, restarts and age.
+///
+
+The **Kubernetes** panel uses the host's own `kubectl` and kubeconfig: it never reads or stores cluster credentials, and talks to no cluster directly. It works on an SSH host the same way as on this computer, and on the phone app.
+
+| Action | How |
+| --- | --- |
+| See pods | Open the **Kubernetes** right-panel section; pods update live as they change |
+| Filter by namespace | Pick one in the namespace list |
+| Follow a container's logs | Open a pod, then **Logs** on the container |
+| Logs before a restart | **Previous**, shown on containers that have restarted |
+| Open a shell in a container | **Shell** on the container — bash where the image has it, sh otherwise |
+| Delete a pod | **Delete pod**, then confirm. A Deployment or another controller starts a replacement |
+
+Shells open as normal terminal tabs labeled `exec: <pod>/<container>`. On an SSH host they reconnect with the host, like Docker and LXC shells.
+
+The panel lists the pods of the current kubectl context. If your account may not list pods in every namespace, it shows the context's namespace instead.
+
+!!! note
+    These are the only commands the panel runs: `kubectl config current-context`, `kubectl get pods` (once, then a `--watch-only` stream, listed again every five minutes), `kubectl logs`, `kubectl exec` and, after you confirm, `kubectl delete pod`.
 
 ## Proxmox LXC
 
