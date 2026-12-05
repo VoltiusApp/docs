@@ -274,7 +274,9 @@ api.ui.registerGlobalPanel({ id, component: React.FC<{ open, onClose }> })   // 
 api.ui.registerMobileScreen({ id, kind, render })
 
 // Requires "ui"
-api.ui.pushMobileScreen(entry)      // push another mobile screen onto the nav stack
+api.ui.pushMobileScreen(entry)      // push another mobile screen onto the nav stack:
+                                    // { kind: "docker-logs", sessionId, containerId, containerName }
+                                    // { kind: "kubernetes-logs", sessionId, pod: KubernetesPodRef, previous } (0.91.0+)
 api.ui.focusMobileTerminal()        // switch the mobile shell to its terminal tab
 api.ui.setActiveNav(id)             // switch the app's active navigation section
 api.ui.publishState(key, value)     // publish a serialisable snapshot for host UI
@@ -638,7 +640,25 @@ scan.cancel();
 
 **Which shell.** A remote command goes to the SSH server as an exec request, so the user's login shell parses it — which may be fish or zsh. When the command needs POSIX syntax, wrap it: `sh -c '<script>' sh <args…>`, single-quoting every argument. A local command runs under `sh -c` (on Flatpak, on the host). On Windows it runs through the session's shell: `cmd /C`, PowerShell's `-Command`, or `wsl -e sh -c`.
 
-**Limits.** A session runs at most four commands at once; further calls wait their turn, because sshd's `MaxSessions` (10 by default) is shared with the terminal, SFTP and the other tools. A command stops when it times out, when `exec` output passes `maxBytes`, when the plugin calls `cancel()`, or when the plugin is disabled. A stopped remote command is sent `SIGTERM` (OpenSSH 7.9 and later honor it), and its channel is closed. Serial sessions throw.
+**Limits.** A session runs at most four commands at once, a running `stream` included; further calls wait their turn, because sshd's `MaxSessions` (10 by default) is shared with the terminal, SFTP and the other tools. A command stops when it times out, when `exec` output passes `maxBytes`, when the plugin calls `cancel()`, or when the plugin is disabled. A stopped remote command is sent `SIGTERM` (OpenSSH 7.9 and later honor it), and its channel is closed. Serial sessions throw.
+
+---
+
+## `api.kubernetes` — gated: requires `host:exec`
+
+Open a shell in a pod as a new terminal tab. It runs `kubectl exec` on the session's machine against that machine's current kubectl context, the same reach `host.exec` already grants. Available since Voltius 0.91.0.
+
+```typescript
+interface KubernetesPodRef { namespace: string; pod: string; container: string }
+
+api.kubernetes.exec.open(sessionId, pod)   // Promise<string> — the new tab's session id
+```
+
+For an SSH session the tab is a terminal of that host, like a Docker or LXC shell: it reconnects with the host, and closing it ends `kubectl exec`. The shell is bash where the image has it, sh otherwise. For a local session the tab is a new local terminal that runs the `kubectl exec` line; there the names must be valid Kubernetes names (DNS-1123), because that line is typed into the user's own shell unquoted. Serial sessions throw.
+
+```typescript
+await api.kubernetes.exec.open(session.id, { namespace: "shop", pod: "web-0", container: "app" });
+```
 
 ---
 
@@ -889,7 +909,7 @@ read: `terminal:read` reads your content and `keychain:read` your secrets, while
 | `keychain:write` | `keychain.set/delete` — store secrets in the OS keychain (namespaced per plugin) |
 | `sftp:read` | `sftp.list/stat/readText` — read files on any host and on this machine |
 | `sftp:write` | `sftp.writeText/mkdir/rename/delete/transfer` — write, move and delete those files |
-| `host:exec` | `host.exec/stream` — run any command, as the user, on any open session's machine and read its output |
+| `host:exec` | `host.exec/stream` — run any command, as the user, on any open session's machine and read its output; `kubernetes.exec.open` — a pod shell in a new tab |
 | `vaults:write` | `vaults.create/rename/delete` — including a cascading delete of a vault's contents |
 | `folders:write` | `folders.create/rename/delete` — folder deletion cascades |
 | `audit` | `audit.record` — write rows into this device's or a team's audit log |
