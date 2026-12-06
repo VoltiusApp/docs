@@ -20,7 +20,7 @@ The server runs in self-hosted mode whenever `STRIPE_SECRET_KEY` is unset (which
 
 - Every paid feature is unlocked for every user — teams, team vaults, terminal sharing, audit logs.
 - No 14-day trial countdown on new accounts.
-- The `/v1/billing/*` checkout, portal, seats, cancel and resume endpoints return `503`; `GET /v1/billing/subscription` still reports the account's tier.
+- The `/v1/billing/*` checkout, portal, seats, upgrade (preview and apply), downgrade (schedule and cancel scheduled change), cancel and resume endpoints return `503`; `GET /v1/billing/subscription` still reports the account's tier.
 - The billing webhook is disabled.
 - `GET /v1/meta` reports `{"self_hosted": true, "billing_enabled": false}` so the [admin dashboard](admin-dashboard.md) (if you run it) can hide its billing widgets.
 
