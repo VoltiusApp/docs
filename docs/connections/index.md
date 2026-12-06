@@ -13,4 +13,5 @@ Anything you can open a terminal or a file browser to.
 - **[Serial](serial.md)** — `/dev/tty*`, COM ports
 - **[Local terminal](local-terminal.md)** — Bash, Zsh, PowerShell, WSL…
 - **[Jump hosts](jump-hosts.md)** — chained SSH
-- **[Containers](containers.md)** — Docker and Proxmox LXC
+- **[Containers](containers.md)** — Docker, Kubernetes and Proxmox LXC
+- **[Databases](databases.md)** — PostgreSQL, MySQL/MariaDB, SQL Server, SQLite
