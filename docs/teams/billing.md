@@ -18,7 +18,7 @@ You can upgrade from Pro to Teams or Business, or from Teams to Business, on you
 
 You can switch to a lower plan from your account page. The change takes effect at your next renewal: you keep your current plan until then, and from that date you pay the lower price. The current period is not refunded.
 
-Until that date you can undo the change with **Keep ‹plan›**. While a change is scheduled, upgrades and seat changes wait until you cancel it.
+Until that date you can undo the change with the **Keep** button shown on your current plan (for example **Keep Teams**). While a change is scheduled, upgrades and seat changes wait until you cancel it.
 
 Switching to Pro removes your members' team access on that date.
 
