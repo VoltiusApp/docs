@@ -37,6 +37,7 @@ nav = [
     "connections/local-terminal.md",
     "connections/jump-hosts.md",
     "connections/containers.md",
+    "connections/databases.md",
   ] },
   { "Organization" = [
     "organization/index.md",
