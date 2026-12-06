@@ -16,15 +16,15 @@ The bundled `compose.yml` provides a Postgres database and sensible defaults for
 
 ## Self-hosted mode is automatic
 
-The server runs in self-hosted mode whenever `LEMONSQUEEZY_API_KEY` is unset (which is the default). In that mode:
+The server runs in self-hosted mode whenever `STRIPE_SECRET_KEY` is unset (which is the default). In that mode:
 
 - Every paid feature is unlocked for every user — teams, team vaults, terminal sharing, audit logs.
 - No 14-day trial countdown on new accounts.
 - The `/v1/billing/*` checkout, portal, seats, cancel and resume endpoints return `503`; `GET /v1/billing/subscription` still reports the account's tier.
-- The Lemon Squeezy webhook is disabled.
+- The billing webhook is disabled.
 - `GET /v1/meta` reports `{"self_hosted": true, "billing_enabled": false}` so the [admin dashboard](admin-dashboard.md) (if you run it) can hide its billing widgets.
 
-There is no `SELF_HOSTED` flag to set. The absence of Lemon Squeezy configuration *is* the signal.
+There is no `SELF_HOSTED` flag to set. The absence of Stripe configuration *is* the signal.
 
 ## Optional
 
