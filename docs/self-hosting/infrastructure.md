@@ -89,10 +89,63 @@ Three things in there are easy to get wrong by hand, and are the reason this is 
 - **The last WAL segment has to be archived before the restore**, or the move loses whatever was
   written in the final minute.
 
-## Scaling up is not the same as scaling out
+## Running several instances
 
-This gets you a bigger machine. It does not get you two servers behind a load balancer: the sync
-notifier, terminal sessions, rate limiters and presence all live in one process's memory today, so
-a second server pointed at the same database refuses to start (`ALLOW_MULTIPLE_INSTANCES=true`
-overrides that, and the two would then disagree silently). One larger host handles a great deal —
-measure before assuming you need more.
+Moving to a bigger machine scales up. The server can also scale out: several instances on one
+database, behind a load balancer. One larger host handles a great deal, so measure before assuming
+you need more.
+
+Everything the instances must agree on is in Postgres: presence, rate limits, sync events (carried
+between instances by `pg_notify`) and the state of shared terminal sessions. A shared terminal's
+live connection stays on the instance that started it, and a participant who lands on another
+instance is relayed to it over the internal listener on port `8081`. Periodic jobs take a database
+lock, so two instances never run the same one at once.
+
+What a setup with two or more instances needs:
+
+- **A load balancer that checks `/ready`.** `/health` answers as long as the process runs, without
+  touching the database, so use it only to tell whether the process is alive. `/ready` answers
+  `503` while an instance cannot reach the database or its event listener, or is shutting down, so
+  load balancers, readiness probes and orchestrators should all use `/ready`.
+- **No buffering.** Sync streams (SSE) and shared terminals (WebSocket) must pass through as they
+  arrive: flush immediately.
+- **A short hold during restarts.** With one instance, or when all are restarting, the load
+  balancer should hold or retry requests for a few seconds instead of failing them.
+- **Port `8081` between instances, never published.** Only the other instances should reach it.
+- **The same `JWT_SECRET` and `DATABASE_URL` everywhere.** The key that vouches for a relayed
+  terminal is derived from `JWT_SECRET`, and is accepted only while the instances' clocks agree
+  within 30 seconds.
+- **`ALLOW_MULTIPLE_INSTANCES=true` on every instance.** Without it, a second server on the same
+  database refuses to start.
+- **`INTERNAL_URL` where needed.** Each instance tells the others to reach it on `INTERNAL_PORT` at
+  the address it uses to reach the database. Set `INTERNAL_URL` on any instance the others cannot
+  reach there.
+- **`RATE_LIMIT_SHORT_SOURCE=postgres`**, so the per-minute limits are one budget across all
+  instances rather than one per instance.
+- **Enough database connections.** Postgres' `max_connections` (100 by default) must be at least the
+  number of instances times `DATABASE_MAX_CONNECTIONS` (10 by default), plus room for backups and
+  `psql`.
+
+With Caddy, the load balancer part looks like this (the server repository's
+[`Caddyfile`](https://github.com/VoltiusApp/server/blob/main/Caddyfile) is the one Voltius'
+production runs):
+
+```caddy
+voltius.example.com {
+    reverse_proxy server-a:8080 server-b:8080 {
+        health_uri /ready
+        health_interval 1s
+        lb_try_duration 10s
+        flush_interval -1
+    }
+}
+```
+
+`TRUSTED_PROXIES` on each instance must cover the load balancer's address, as with any
+[reverse proxy](quickstart.md#behind-a-reverse-proxy). See [Environment](environment.md#several-instances)
+for each variable.
+
+When an instance restarts, the sync streams on it reconnect to another one. From the first app
+release after 0.92.0, shared terminals do too; see
+[Sharing → If the connection drops](../terminal/sharing.md#if-the-connection-drops). A session
+whose host runs 0.92.0 or older ends when the instance holding it stops.
