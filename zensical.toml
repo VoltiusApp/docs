@@ -34,6 +34,7 @@ nav = [
     "connections/ssh.md",
     "connections/sftp.md",
     "connections/serial.md",
+    "connections/remote-desktop.md",
     "connections/local-terminal.md",
     "connections/jump-hosts.md",
     "connections/containers.md",
