@@ -25,7 +25,8 @@ An RDP host in the connection form.
 | **Host / IP** | hostname or IP |
 | **Port** | `3389` (RDP), `5900` (VNC) |
 | **Username** / **Password** | empty, or pick a **Keychain Identity** |
-| **Domain** (RDP, optional) | empty for a local account; set it for a domain account, such as `CORP` |
+| **Domain** (RDP, optional) | empty for a local account; set it for a domain account, such as `CORP` or `corp.example.com` |
+| **Domain controller (KDC)** (RDP, optional) | the KDC for Kerberos sign-in, as `host` or `host:port`; leave empty to find it from the domain |
 | **View only** | off |
 
 - **Username** is optional for VNC. On a Mac, use the account name you sign in with.
@@ -38,7 +39,16 @@ To open a desktop without saving a host, type `rdp://host` or `vnc://host:5901` 
 
 ## Security
 
-**RDP** always uses TLS. When the server asks for it, Voltius signs in with NLA (CredSSP, NTLM). Servers that only offer standard RDP security, without TLS, are refused.
+**RDP** always uses TLS. When the server asks for it, Voltius signs in with NLA (CredSSP). Servers that only offer standard RDP security, without TLS, are refused.
+
+NLA uses Kerberos when the host has a domain and its domain controller answers, and NTLM otherwise:
+
+- Voltius uses the **Domain controller (KDC)** field when it is set. When it is empty, it looks the KDC up from the domain (or the `DOMAIN\user` / `user@domain` part of the username): `krb5.conf` or the Windows registry first, then DNS `_kerberos._tcp` records. Use the full domain name, such as `corp.example.com`, for the DNS lookup to work.
+- Kerberos traffic goes through the host's jump hosts or proxy, like the desktop connection. The DNS lookup runs on your device, so behind a jump host fill in the KDC field.
+- A KDC typed in the field that does not answer stops the connection with an error. A KDC found by lookup that does not answer means NTLM.
+- When Kerberos sign-in fails after the KDC answered, for example because the host name is not the computer's name in the domain or the clocks differ by more than 5 minutes, Voltius connects again with NTLM.
+- Hosts reached by IP address always use NTLM, as Windows does. Use the host name to sign in with Kerberos.
+- KDC proxy URLs (Kerberos over HTTPS) are not supported.
 
 **VNC** uses VeNCrypt with TLS when the server offers it. Otherwise it signs in without encryption:
 
@@ -104,5 +114,5 @@ With a hardware keyboard connected, the keys row and drawer are hidden.
 
 ## Not supported yet
 
-- **RDP**: H.264 (AVC) graphics, audio, file copy through the clipboard, drive redirection, multiple monitors, RD Gateway and Kerberos sign-in.
+- **RDP**: H.264 (AVC) graphics, audio, file copy through the clipboard, drive redirection, multiple monitors, RD Gateway and KDC proxies.
 - **Clipboard**: text only, for both RDP and VNC.
