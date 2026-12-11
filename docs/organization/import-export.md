@@ -6,7 +6,7 @@ icon: lucide/arrow-down-up
 
 ![The Import / Export dialog](../assets/screenshots/organization-import-export.png){ .voltius-shot }
 /// caption
-Import from Voltius JSON, CSV, MobaXterm, Termius, ZOC Terminal, PuTTY, SecureCRT or OpenSSH — or export your vault.
+Import from Voltius JSON, CSV, other terminal and remote desktop apps, or OpenSSH — or export your vault.
 ///
 
 Open it from the **Import/Export** button in the Hosts toolbar (its menu lists every source), from the dashboard quick actions, or from the command palette (++ctrl+k++, then *Import from…*).
@@ -19,12 +19,14 @@ Open it from the **Import/Export** button in the Hosts toolbar (its menu lists e
 | --- | --- | --- |
 | **Voltius JSON** | Open a `.json` file or paste it. Encrypted backups ask for their password. | Everything in the export. |
 | **CSV** | Open a file or paste. Columns: `name,host,port,username,auth_type,tags`. | Connections. |
-| **MobaXterm** | **Auto-extract** reads the local install (Windows), or drop `MobaXterm.ini`. | SSH sessions (folders become tags), saved passwords and credentials. |
+| **MobaXterm** | **Auto-extract** reads the local install (Windows), or drop `MobaXterm.ini`. | SSH, RDP and VNC sessions (folders become tags), saved passwords and credentials. VNC passwords are not imported. |
 | **Termius** | **Auto-extract** reads the local install. Termius must be installed and logged in. | Hosts, groups, identities, keys, snippets and port forwarding rules. |
 | **PuTTY / KiTTY** | **Auto-extract** reads saved sessions from the registry on Windows, or from `~/.putty/sessions` on Linux and macOS. Or drop a `.reg` export, or paste session files. | SSH and serial sessions, proxies, tunnels, KiTTY folders. Key files are not imported — add `.ppk` keys in the [Keychain](../keychain/ssh-keys.md). |
 | **SecureCRT** | **Auto-extract** reads the local configuration, or pick a `Config` folder. Or drop a session `.ini` from `Config/Sessions`, or the XML from *File → Export Settings*. | SSH and serial sessions, folders, jump hosts, the private keys they use, and saved passwords. If the configuration has a config passphrase, Voltius asks for it — or you can import without passwords. Telnet, RLogin and Raw sessions are skipped. |
 | **ZOC Terminal** | **Auto-extract** reads the Host Directory of the newest local ZOC install. Or drop `HostDirectory.zhd` — in `Documents\ZOC9 Files\Options` (Windows) or `~/Library/Application Support/ZOC9 Files/Options` (macOS). | SSH and serial entries, folders. Saved passwords are not imported. |
 | **OpenSSH** | On desktop, reads `~/.ssh/config` and the files it `Include`s. On mobile, paste the config or pick the file, then add the key files. | Hosts, the private keys they name, and `ProxyJump` jump hosts. See [OpenSSH config](#openssh-config). |
+| **Remmina** | **Auto-extract** reads the profiles in `~/.local/share/remmina`, `~/.remmina` or the Flatpak install (Linux). Or drop a `.remmina` file. | RDP, VNC and SSH profiles, groups as folders, and the passwords Remmina saved itself. Passwords kept in the system keyring are not imported. Other protocols are skipped. |
+| **RDP file** | Open a `.rdp` file saved by Remote Desktop Connection (`mstsc`), or paste it. | One [RDP host](../connections/remote-desktop.md), named after the file: address, port, username and domain. The saved password is tied to the Windows account that wrote the file, so it is not imported. An RD Gateway is not imported either, and the review says so. |
 
 When you have more than one writable vault, **Import into** on the same screen picks one or more of them; the same items go into each.
 
@@ -84,6 +86,11 @@ Turning the setting off keeps every managed host as a normal host, on all your c
     The plugin is retired. On the first desktop launch after the update, Voltius removes it and drops its `ssh-config` tag, and your hosts stay as they are. If its sync was on, a notification offers **Turn on continuous sync**. That button opens the preview above, which links the hosts the plugin managed instead of duplicating them.
 
 ### Review
+
+![The import review listing an SSH host and two remote desktop hosts](../assets/screenshots/organization-import-remote-desktop.png){ .voltius-shot }
+/// caption
+Reviewing a MobaXterm import: one SSH session, one RDP and one VNC host.
+///
 
 Nothing is written until you confirm. The review step lists every item grouped by type (connections, SSH keys, identities, snippets, port forwarding):
 

@@ -23,7 +23,7 @@ The default landing tab. One card per saved connection.
 
 Each card has inline **Delete**, **Edit** and **Open in SFTP** buttons, and its terminal preview connects; right-click for the full context menu:
 
-- **Connect** — open a terminal tab.
+- **Connect** — open a terminal tab, or a desktop tab for [RDP and VNC hosts](remote-desktop.md).
 - **Open in SFTP** — open the [file manager](sftp.md).
 - **Edit** / **Duplicate** / **Delete**.
 - **Pin** — sticky to the top of the list.
