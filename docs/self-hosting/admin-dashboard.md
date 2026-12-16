@@ -14,6 +14,7 @@ An optional web console for self-hosters who want to manage users, inspect audit
 - View user accounts, devices, and presence.
 - Search, filter, ban/unban, and soft-delete users.
 - Extend trials, follow the promo funnel on the hosted service (offers shown, trials activated, trial-to-paid), and set per-user feature flags.
+- **Change settings without a restart.** The **Settings** page switches registration, team invites and handles from email, sets up email through SMTP or Resend, and tunes the rate limits. A value set in the server's environment wins and shows read-only. New email settings first send a test email to you. See [Settings in the admin dashboard](environment.md#settings-in-the-admin-dashboard) for what lives where.
 - Inspect the admin audit log.
 - Track signups and churn over time.
 - **Clear a user's two-factor authentication.** For someone who lost every second factor and their recovery codes. It removes the authenticator app and all passkeys. Accounts with [two-factor](../sync/two-factor.md) on show a **Two-factor authentication** section on the user panel; **Clear** asks for a second click, is written to the admin audit log and ends that user's sessions. They still need their master password to sign in. Check who is asking first: there is no other reset path, by design.

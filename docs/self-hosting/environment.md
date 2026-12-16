@@ -26,6 +26,30 @@ The server runs in self-hosted mode whenever `LEMONSQUEEZY_API_KEY` is unset (wh
 
 There is no `SELF_HOSTED` flag to set. The absence of Lemon Squeezy configuration *is* the signal.
 
+## Settings in the admin dashboard
+
+If you run the [admin dashboard](admin-dashboard.md), its **Settings** page changes the feature switches, email and rate limits without a restart. Everything else stays in `.env`.
+
+- A variable set to a non-empty value in the environment always wins. The dashboard shows it read-only, with a note that it comes from the environment. To manage a setting from the dashboard, remove it from `.env` and recreate the container. The bundled `compose.yml` passes unset variables as empty strings, which count as unset.
+- Values saved in the dashboard live in the `server_settings` table. The SMTP password and the Resend API key are stored encrypted with a key derived from `TOTP_ENC_KEY`, so a database dump or backup doesn't contain them in plain text. Without `TOTP_ENC_KEY` the dashboard can't store them. The dashboard never shows them again, only whether one is saved.
+- A change is checked with the same rules as the variable at startup. New email settings first send a test email to the signed-in admin, and they're only saved once it goes out. Sending saved SMTP credentials to another host, port, security mode or username needs the password again.
+- Every change is written to the admin audit log with its old and new value. Secrets appear only as changed or cleared.
+- With [several instances](#several-instances), every instance picks up a change within moments, and checks the table again once a minute.
+
+### Where each setting lives
+
+| Setting | Where |
+|---|---|
+| `REGISTRATION_ENABLED`, `TEAM_INVITES_ENABLED`, `HANDLES_FROM_EMAIL` | Dashboard or `.env` |
+| `EMAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_TIMEOUT_SECS`, `RESEND_API_KEY`, `RESEND_FROM` | Dashboard or `.env` |
+| `AUTH_RATE_LIMIT`, `REGISTER_RATE_LIMIT`, `SYNC_RATE_LIMIT`, `INVITE_RATE_LIMIT`, `WAITLIST_RATE_LIMIT`, `USER_SEARCH_RATE_LIMIT`, `STRANGER_KNOCK_RATE_LIMIT` | Dashboard or `.env` |
+| `DATABASE_URL`, `DATABASE_MAX_CONNECTIONS`, `PORT`, `INTERNAL_PORT`, `INTERNAL_URL`, `SHUTDOWN_GRACE_SECS`, `READY_DRAIN_DELAY_SECS`, `ALLOW_MULTIPLE_INSTANCES` | `.env` only: needed before the database is reachable, or they belong to one process |
+| `TRUSTED_PROXIES`, `CORS_ORIGINS` | `.env` only: they decide which client IP the rate limits see and what browsers may call |
+| `VOLTIUS_APP_URL`, `VOLTIUS_MARKETING_URL`, `RESEND_LOGO_URL` | `.env` only: they end up in verification and invitation emails |
+| `JWT_SECRET`, `TOTP_ENC_KEY`, `WEBAUTHN_RP_ID`, `ADMIN_SECRET` | `.env` only: changing one ends sessions, breaks two-factor or passkeys, or locks the dashboard out |
+| `TEAM_OBJECTS_MIN_CLIENT_VERSION`, `RATE_LIMIT_SHORT_SOURCE`, `USER_PURGE_GRACE_DAYS`, `SYNC_BLOB_RETENTION_DAYS`, `VAULT_HISTORY_DAYS` | `.env` only |
+| Lemon Squeezy billing (`LEMONSQUEEZY_*`, `LS_*`) | `.env` only, hosted service |
+
 ## Optional
 
 | Variable | Default | Purpose |
@@ -94,7 +118,7 @@ SMTP has no equivalent of the Resend bounce webhook. The server knows the SMTP s
 
 #### Testing delivery
 
-Send a test message with the same configuration the server uses, without creating an account:
+Send a test message with the same configuration the server uses, including email settings saved in the [admin dashboard](#settings-in-the-admin-dashboard), without creating an account:
 
 ```bash
 docker compose exec server voltius-server send-test-email you@example.com
@@ -114,7 +138,7 @@ It prints `Accepted for delivery to you@example.com by: smtp mail.example.com:58
 
 With `HANDLES_FROM_EMAIL=true`, handles come only from verified addresses: if the server sends verification emails, a new account keeps a generated handle until its owner clicks the verification link, then switches to the email-derived one if it's still free; without email delivery the handle is derived at sign-up. Any account still on a generated handle — new or existing — switches to its email-derived handle when it verifies an email, unless the derived handle is taken. **Handles → Apply** renames the remaining verified accounts oldest-created first and lists unverified ones as "email not verified — renamed once verified"; on servers without email delivery, an account that changes email becomes unverified with no way to verify it again, so set its handle by hand. The switch assumes a single-organization instance — only the part before the `@` is used, so `jnovak@gmail.com` and `jnovak@corp.cz` would both want `@jnovak`, with the first verified account claiming it at sign-up or verification and the oldest at Apply. Keep registration closed or invite only your own people, and note that derived handles count as chosen handles, so every account on the server can find them by partial search.
 
-Any other value than `true`/`false` (or `1`/`0`, `yes`/`no`, `on`/`off`) stops the server at startup rather than guessing. `GET /v1/meta` reports all three as `registration_enabled`, `team_invites_enabled` and `handles_from_email`.
+Any other value than `true`/`false` (or `1`/`0`, `yes`/`no`, `on`/`off`) stops the server at startup rather than guessing. All three can also be switched in the [admin dashboard](#settings-in-the-admin-dashboard), where they apply from the next request. `GET /v1/meta` reports all three as `registration_enabled`, `team_invites_enabled` and `handles_from_email`.
 
 ### Two-factor authentication
 
@@ -124,6 +148,8 @@ Any other value than `true`/`false` (or `1`/`0`, `yes`/`no`, `on`/`off`) stops t
 
 !!! danger "Back this key up and never change it"
     Without the key the server can no longer check anyone's codes. Accounts that turned two-factor on are then refused at the code step, not let through: each one needs a recovery code, or an administrator to clear its two-factor from the [admin dashboard](admin-dashboard.md). Store the key with `JWT_SECRET`, outside the database backups.
+
+    The same key encrypts the SMTP password and Resend API key [saved in the dashboard](#settings-in-the-admin-dashboard). If it changes anyway, enter those two again: until then the server logs that they can't be read, and email that needs them fails.
 
 `GET /v1/meta` reports it as `two_factor`. The bundled `compose.yml` forwards the variable; if your compose file is older than the feature, add `TOTP_ENC_KEY: ${TOTP_ENC_KEY:-}` under `server.environment`.
 
@@ -149,7 +175,7 @@ Two more things to know before the first user enrols:
 
 ### Rate limits
 
-The defaults are fine for most deployments. Limits keyed per IP depend on `TRUSTED_PROXIES` being right behind a proxy.
+The defaults are fine for most deployments. Limits keyed per IP depend on `TRUSTED_PROXIES` being right behind a proxy. The seven limits can also be changed in the [admin dashboard](#settings-in-the-admin-dashboard). A change applies from the next request, whether memory or the database decides; there it has to be a whole number from 1 to 1,000,000. `RATE_LIMIT_SHORT_SOURCE` stays in `.env`.
 
 | Variable | Default | Purpose |
 |---|---|---|
