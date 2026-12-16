@@ -14,7 +14,7 @@ An optional web console for self-hosters who want to manage users, inspect audit
 - View user accounts, devices, and presence.
 - Search, filter, ban/unban, and soft-delete users.
 - Extend trials, follow the promo funnel on the hosted service (offers shown, trials activated, trial-to-paid), and set per-user feature flags.
-- **Change settings without a restart.** The **Settings** page switches registration, team invites and handles from email, sets up email through SMTP or Resend, and tunes the rate limits. A value set in the server's environment wins and shows read-only. New email settings first send a test email to you. See [Settings in the admin dashboard](environment.md#settings-in-the-admin-dashboard) for what lives where.
+- **Change settings without a restart.** The **Settings** page switches registration, team invites and handles from email, sets up email through SMTP or Resend, and tunes the rate limits. A value set in the server's environment wins and shows read-only. New email settings first send a test email to you. See [Settings](#settings) below.
 - Inspect the admin audit log.
 - Track signups and churn over time.
 - **Clear a user's two-factor authentication.** For someone who lost every second factor and their recovery codes. It removes the authenticator app and all passkeys. Accounts with [two-factor](../sync/two-factor.md) on show a **Two-factor authentication** section on the user panel; **Clear** asks for a second click, is written to the admin audit log and ends that user's sessions. They still need their master password to sign in. Check who is asking first: there is no other reset path, by design.
@@ -22,6 +22,16 @@ An optional web console for self-hosters who want to manage users, inspect audit
 - **Derive handles from email.** With `HANDLES_FROM_EMAIL=true`, the **Handles** page lists every account whose handle doesn't match its email, and what it would become. **Apply** renames the accounts it can, oldest first. The rest are marked "set by hand": their handle is taken by someone else, reserved, or not valid. Any account whose email isn't verified yet will be renamed automatically once it verifies.
 
 When the dashboard detects the backend is self-hosted (via `GET /v1/meta`), all Lemon Squeezy widgets — MRR, paying subscribers, revenue, recent orders — and the promo funnel, which only applies to the hosted service, are hidden automatically. You only see operational metrics that actually apply to a self-hosted setup.
+
+## Settings
+
+The **Settings** page changes the feature switches, email and rate limits without a restart. Which variables it covers is in the **Dashboard** column of the tables on the [Environment](environment.md) page. Everything else stays in `.env`.
+
+- A variable set to a non-empty value in the server's environment always wins. The page shows it read-only, with a note that it comes from the environment. To manage it here, remove it from `.env` and recreate the container. The bundled `compose.yml` passes unset variables as empty strings, which count as unset. If you saved a value here before setting the variable, the page offers to remove the saved one.
+- Saved values live in the server's `server_settings` table. The SMTP password and the Resend API key are stored encrypted with a key derived from `TOTP_ENC_KEY`, so a database dump or backup doesn't contain them in plain text. Without `TOTP_ENC_KEY` they can't be saved here. The page never shows them again, only whether one is saved.
+- A change is checked with the same rules as the variable at startup. New email settings first send a test email to your sign-in address, and they're only saved once it goes out. Sending saved SMTP credentials to another host, port, security mode or username needs the password again. A rate limit has to be a whole number from 1 to 1,000,000.
+- Every change is written to the admin audit log with its old and new value. Secrets show up only as changed or cleared.
+- With [several instances](infrastructure.md#running-several-instances), every instance picks up a change within moments, and checks again once a minute.
 
 ## Run it
 

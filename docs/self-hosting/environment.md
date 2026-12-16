@@ -6,6 +6,8 @@ icon: lucide/settings-2
 
 The server is configured through `.env`. Only one variable is strictly required.
 
+Some variables can also be changed on the admin dashboard's [Settings page](admin-dashboard.md#settings), without a restart: the tables under [Email](#email), [Access](#access) and [Rate limits](#rate-limits) say which in their **Dashboard** column. A non-empty value in `.env` always wins over the dashboard.
+
 ## Required
 
 | Variable | Purpose |
@@ -25,30 +27,6 @@ The server runs in self-hosted mode whenever `LEMONSQUEEZY_API_KEY` is unset (wh
 - `GET /v1/meta` reports `{"self_hosted": true, "billing_enabled": false}` so the [admin dashboard](admin-dashboard.md) (if you run it) can hide its billing widgets.
 
 There is no `SELF_HOSTED` flag to set. The absence of Lemon Squeezy configuration *is* the signal.
-
-## Settings in the admin dashboard
-
-If you run the [admin dashboard](admin-dashboard.md), its **Settings** page changes the feature switches, email and rate limits without a restart. Everything else stays in `.env`.
-
-- A variable set to a non-empty value in the environment always wins. The dashboard shows it read-only, with a note that it comes from the environment. To manage a setting from the dashboard, remove it from `.env` and recreate the container. The bundled `compose.yml` passes unset variables as empty strings, which count as unset.
-- Values saved in the dashboard live in the `server_settings` table. The SMTP password and the Resend API key are stored encrypted with a key derived from `TOTP_ENC_KEY`, so a database dump or backup doesn't contain them in plain text. Without `TOTP_ENC_KEY` the dashboard can't store them. The dashboard never shows them again, only whether one is saved.
-- A change is checked with the same rules as the variable at startup. New email settings first send a test email to the signed-in admin, and they're only saved once it goes out. Sending saved SMTP credentials to another host, port, security mode or username needs the password again.
-- Every change is written to the admin audit log with its old and new value. Secrets appear only as changed or cleared.
-- With [several instances](#several-instances), every instance picks up a change within moments, and checks the table again once a minute.
-
-### Where each setting lives
-
-| Setting | Where |
-|---|---|
-| `REGISTRATION_ENABLED`, `TEAM_INVITES_ENABLED`, `HANDLES_FROM_EMAIL` | Dashboard or `.env` |
-| `EMAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_TIMEOUT_SECS`, `RESEND_API_KEY`, `RESEND_FROM` | Dashboard or `.env` |
-| `AUTH_RATE_LIMIT`, `REGISTER_RATE_LIMIT`, `SYNC_RATE_LIMIT`, `INVITE_RATE_LIMIT`, `WAITLIST_RATE_LIMIT`, `USER_SEARCH_RATE_LIMIT`, `STRANGER_KNOCK_RATE_LIMIT` | Dashboard or `.env` |
-| `DATABASE_URL`, `DATABASE_MAX_CONNECTIONS`, `PORT`, `INTERNAL_PORT`, `INTERNAL_URL`, `SHUTDOWN_GRACE_SECS`, `READY_DRAIN_DELAY_SECS`, `ALLOW_MULTIPLE_INSTANCES` | `.env` only: needed before the database is reachable, or they belong to one process |
-| `TRUSTED_PROXIES`, `CORS_ORIGINS` | `.env` only: they decide which client IP the rate limits see and what browsers may call |
-| `VOLTIUS_APP_URL`, `VOLTIUS_MARKETING_URL`, `RESEND_LOGO_URL` | `.env` only: they end up in verification and invitation emails |
-| `JWT_SECRET`, `TOTP_ENC_KEY`, `WEBAUTHN_RP_ID`, `ADMIN_SECRET` | `.env` only: changing one ends sessions, breaks two-factor or passkeys, or locks the dashboard out |
-| `TEAM_OBJECTS_MIN_CLIENT_VERSION`, `RATE_LIMIT_SHORT_SOURCE`, `USER_PURGE_GRACE_DAYS`, `SYNC_BLOB_RETENTION_DAYS`, `VAULT_HISTORY_DAYS` | `.env` only |
-| Lemon Squeezy billing (`LEMONSQUEEZY_*`, `LS_*`) | `.env` only, hosted service |
 
 ## Optional
 
@@ -72,33 +50,33 @@ If you run the [admin dashboard](admin-dashboard.md), its **Settings** page chan
 
 The server sends account verification emails, team invitations and security notices (a changed master password) through [Resend](https://resend.com) or any SMTP server. Without either, those emails are not sent; accounts still work.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `EMAIL_PROVIDER` | inferred | `resend`, `smtp` or `disabled`. Left unset, it is `resend` when `RESEND_API_KEY` is set, `smtp` when `SMTP_HOST` is set, and `disabled` otherwise. With both set and no `EMAIL_PROVIDER`, the server refuses to start. |
-| `VOLTIUS_APP_URL` | `https://app.voltius.app` | Base URL of the web portal that opens the links in verification and invitation emails (`/verify-email` and `/invite/<token>`). The server does not serve those pages: run the [web portal](web-portal.md) image next to it and point this at it, or the links lead to the hosted service, which cannot verify accounts on your server. |
-| `VOLTIUS_MARKETING_URL` | `https://voltius.app` | Website link in the email footer. |
-| `RESEND_LOGO_URL` | `https://voltius.app/logo.png` | Logo shown in email headers, whichever provider sends them. |
+| Variable | Default | Dashboard | Purpose |
+|---|---|---|---|
+| `EMAIL_PROVIDER` | inferred | yes | `resend`, `smtp` or `disabled`. Left unset, it is `resend` when `RESEND_API_KEY` is set, `smtp` when `SMTP_HOST` is set, and `disabled` otherwise. With both set and no `EMAIL_PROVIDER`, the server refuses to start. |
+| `VOLTIUS_APP_URL` | `https://app.voltius.app` | no | Base URL of the web portal that opens the links in verification and invitation emails (`/verify-email` and `/invite/<token>`). The server does not serve those pages: run the [web portal](web-portal.md) image next to it and point this at it, or the links lead to the hosted service, which cannot verify accounts on your server. |
+| `VOLTIUS_MARKETING_URL` | `https://voltius.app` | no | Website link in the email footer. |
+| `RESEND_LOGO_URL` | `https://voltius.app/logo.png` | no | Logo shown in email headers, whichever provider sends them. |
 
 #### Resend
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `RESEND_API_KEY` | unset | API key of your Resend account. |
-| `RESEND_FROM` | `Voltius <noreply@voltius.app>` | Sender address. **Set this if you use Resend**: Resend only sends from a domain you have verified, so the default fails for every self-host and no email arrives. |
-| `RESEND_WEBHOOK_SECRET` | unset | Signing secret (`whsec_…`) of a Resend webhook pointed at `https://<your-host>/v1/webhooks/resend` with the `email.bounced` and `email.suppressed` events. With it, an address that bounces is flagged and the app asks the user to fix it, instead of resending into Resend's suppression list. |
+| Variable | Default | Dashboard | Purpose |
+|---|---|---|---|
+| `RESEND_API_KEY` | unset | yes | API key of your Resend account. |
+| `RESEND_FROM` | `Voltius <noreply@voltius.app>` | yes | Sender address. **Set this if you use Resend**: Resend only sends from a domain you have verified, so the default fails for every self-host and no email arrives. |
+| `RESEND_WEBHOOK_SECRET` | unset | no | Signing secret (`whsec_…`) of a Resend webhook pointed at `https://<your-host>/v1/webhooks/resend` with the `email.bounced` and `email.suppressed` events. With it, an address that bounces is flagged and the app asks the user to fix it, instead of resending into Resend's suppression list. |
 
 #### SMTP
 
 Use your own mail server or relay: Postfix, Mailcow, Microsoft Exchange, or a provider's SMTP endpoint.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `SMTP_HOST` | unset | Host name of the SMTP server. |
-| `SMTP_SECURITY` | `starttls` | `starttls` upgrades the connection before sending anything and fails if the server does not offer it. `tls` connects over TLS from the start. `none` sends in clear and is meant for a relay on the same host or private network; it refuses `SMTP_USERNAME`/`SMTP_PASSWORD` so a password never crosses the network in clear. |
-| `SMTP_PORT` | from `SMTP_SECURITY` | `587` for `starttls`, `465` for `tls`, `25` for `none`. |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` | unset | Credentials for SMTP authentication. Set both, or neither for a relay that accepts this host without logging in. The password is never written to the logs. |
-| `SMTP_FROM` | required | Sender, as `Voltius <voltius@example.com>` or a bare address. Most servers only accept a sender the account owns. |
-| `SMTP_TIMEOUT_SECS` | `30` | Seconds the whole submission may take, from connecting to the server accepting the message. A server that stops answering fails the send after this long. |
+| Variable | Default | Dashboard | Purpose |
+|---|---|---|---|
+| `SMTP_HOST` | unset | yes | Host name of the SMTP server. |
+| `SMTP_SECURITY` | `starttls` | yes | `starttls` upgrades the connection before sending anything and fails if the server does not offer it. `tls` connects over TLS from the start. `none` sends in clear and is meant for a relay on the same host or private network; it refuses `SMTP_USERNAME`/`SMTP_PASSWORD` so a password never crosses the network in clear. |
+| `SMTP_PORT` | from `SMTP_SECURITY` | yes | `587` for `starttls`, `465` for `tls`, `25` for `none`. |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | unset | yes | Credentials for SMTP authentication. Set both, or neither for a relay that accepts this host without logging in. The password is never written to the logs. |
+| `SMTP_FROM` | required | yes | Sender, as `Voltius <voltius@example.com>` or a bare address. Most servers only accept a sender the account owns. |
+| `SMTP_TIMEOUT_SECS` | `30` | yes | Seconds the whole submission may take, from connecting to the server accepting the message. A server that stops answering fails the send after this long. |
 
 ```dotenv
 EMAIL_PROVIDER=smtp
@@ -118,7 +96,7 @@ SMTP has no equivalent of the Resend bounce webhook. The server knows the SMTP s
 
 #### Testing delivery
 
-Send a test message with the same configuration the server uses, including email settings saved in the [admin dashboard](#settings-in-the-admin-dashboard), without creating an account:
+Send a test message with the same configuration the server uses, including email settings saved in the [admin dashboard](admin-dashboard.md#settings), without creating an account:
 
 ```bash
 docker compose exec server voltius-server send-test-email you@example.com
@@ -130,15 +108,15 @@ It prints `Accepted for delivery to you@example.com by: smtp mail.example.com:58
 
 `REGISTRATION_ENABLED` and `TEAM_INVITES_ENABLED` default to `true`; turn them off to run a closed instance that is still reachable from the Internet. `HANDLES_FROM_EMAIL` defaults to `false`.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `REGISTRATION_ENABLED` | `true` | `false` refuses new accounts with `403 {"error": "REGISTRATION_DISABLED"}`. Existing accounts keep logging in and syncing. To add someone, [invite them by email](web-portal.md#invitations-with-registration-closed): the invitation lets that one address create an account. |
-| `TEAM_INVITES_ENABLED` | `true` | `false` refuses new team invitations, direct adds and join links with `403 {"error": "TEAM_INVITES_DISABLED"}`. Invitations and links already issued stay usable until they expire or are revoked; listing, accepting, declining and revoking keep working. |
-| `HANDLES_FROM_EMAIL` | `false` | `true` gives every new account the handle from its email address: `jnovak@corp.cz` becomes `@jnovak`, and dots become dashes (`jan.novak@` becomes `@jan-novak`). If that handle is taken, reserved or was used before, the account gets a generated handle, which you can fix from the [admin dashboard](admin-dashboard.md). Users can no longer change their own handle (`403 {"error": "HANDLE_MANAGED"}`). Existing accounts keep their handles until they verify an email or you run **Handles → Apply** in the dashboard. |
+| Variable | Default | Dashboard | Purpose |
+|---|---|---|---|
+| `REGISTRATION_ENABLED` | `true` | yes | `false` refuses new accounts with `403 {"error": "REGISTRATION_DISABLED"}`. Existing accounts keep logging in and syncing. To add someone, [invite them by email](web-portal.md#invitations-with-registration-closed): the invitation lets that one address create an account. |
+| `TEAM_INVITES_ENABLED` | `true` | yes | `false` refuses new team invitations, direct adds and join links with `403 {"error": "TEAM_INVITES_DISABLED"}`. Invitations and links already issued stay usable until they expire or are revoked; listing, accepting, declining and revoking keep working. |
+| `HANDLES_FROM_EMAIL` | `false` | yes | `true` gives every new account the handle from its email address: `jnovak@corp.cz` becomes `@jnovak`, and dots become dashes (`jan.novak@` becomes `@jan-novak`). If that handle is taken, reserved or was used before, the account gets a generated handle, which you can fix from the [admin dashboard](admin-dashboard.md). Users can no longer change their own handle (`403 {"error": "HANDLE_MANAGED"}`). Existing accounts keep their handles until they verify an email or you run **Handles → Apply** in the dashboard. |
 
 With `HANDLES_FROM_EMAIL=true`, handles come only from verified addresses: if the server sends verification emails, a new account keeps a generated handle until its owner clicks the verification link, then switches to the email-derived one if it's still free; without email delivery the handle is derived at sign-up. Any account still on a generated handle — new or existing — switches to its email-derived handle when it verifies an email, unless the derived handle is taken. **Handles → Apply** renames the remaining verified accounts oldest-created first and lists unverified ones as "email not verified — renamed once verified"; on servers without email delivery, an account that changes email becomes unverified with no way to verify it again, so set its handle by hand. The switch assumes a single-organization instance — only the part before the `@` is used, so `jnovak@gmail.com` and `jnovak@corp.cz` would both want `@jnovak`, with the first verified account claiming it at sign-up or verification and the oldest at Apply. Keep registration closed or invite only your own people, and note that derived handles count as chosen handles, so every account on the server can find them by partial search.
 
-Any other value than `true`/`false` (or `1`/`0`, `yes`/`no`, `on`/`off`) stops the server at startup rather than guessing. All three can also be switched in the [admin dashboard](#settings-in-the-admin-dashboard), where they apply from the next request. `GET /v1/meta` reports all three as `registration_enabled`, `team_invites_enabled` and `handles_from_email`.
+Any other value than `true`/`false` (or `1`/`0`, `yes`/`no`, `on`/`off`) stops the server at startup rather than guessing. All three can also be switched in the [admin dashboard](admin-dashboard.md#settings), where they apply from the next request. `GET /v1/meta` reports all three as `registration_enabled`, `team_invites_enabled` and `handles_from_email`.
 
 ### Two-factor authentication
 
@@ -149,7 +127,7 @@ Any other value than `true`/`false` (or `1`/`0`, `yes`/`no`, `on`/`off`) stops t
 !!! danger "Back this key up and never change it"
     Without the key the server can no longer check anyone's codes. Accounts that turned two-factor on are then refused at the code step, not let through: each one needs a recovery code, or an administrator to clear its two-factor from the [admin dashboard](admin-dashboard.md). Store the key with `JWT_SECRET`, outside the database backups.
 
-    The same key encrypts the SMTP password and Resend API key [saved in the dashboard](#settings-in-the-admin-dashboard). If it changes anyway, enter those two again: until then the server logs that they can't be read, and email that needs them fails.
+    The same key encrypts the SMTP password and Resend API key [saved in the dashboard](admin-dashboard.md#settings). If it changes anyway, enter those two again: until then the server logs that they can't be read, and email that needs them fails.
 
 `GET /v1/meta` reports it as `two_factor`. The bundled `compose.yml` forwards the variable; if your compose file is older than the feature, add `TOTP_ENC_KEY: ${TOTP_ENC_KEY:-}` under `server.environment`.
 
@@ -175,18 +153,18 @@ Two more things to know before the first user enrols:
 
 ### Rate limits
 
-The defaults are fine for most deployments. Limits keyed per IP depend on `TRUSTED_PROXIES` being right behind a proxy. The seven limits can also be changed in the [admin dashboard](#settings-in-the-admin-dashboard). A change applies from the next request, whether memory or the database decides; there it has to be a whole number from 1 to 1,000,000. `RATE_LIMIT_SHORT_SOURCE` stays in `.env`.
+The defaults are fine for most deployments. Limits keyed per IP depend on `TRUSTED_PROXIES` being right behind a proxy. The seven limits can also be changed in the [admin dashboard](admin-dashboard.md#settings). A change applies from the next request, whether memory or the database decides; there it has to be a whole number from 1 to 1,000,000. `RATE_LIMIT_SHORT_SOURCE` stays in `.env`.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `AUTH_RATE_LIMIT` | `10` | Login and challenge requests per minute per IP. Token refresh has its own budget of three times this value, so a device whose session was ended cannot use up the sign-in budget by retrying. |
-| `REGISTER_RATE_LIMIT` | `20` | New registrations per day per IP. |
-| `WAITLIST_RATE_LIMIT` | `10` | Waitlist submissions per hour per IP. |
-| `SYNC_RATE_LIMIT` | `10000` | Authenticated API requests per hour per user (sync, teams, presence, sessions). |
-| `INVITE_RATE_LIMIT` | `20` | Team invitations per hour per user. |
-| `USER_SEARCH_RATE_LIMIT` | `60` | User directory searches per minute per user. |
-| `STRANGER_KNOCK_RATE_LIMIT` | `20` | Terminal-sharing invites to people outside your teams, per hour per sender. |
-| `RATE_LIMIT_SHORT_SOURCE` | `shadow` | Who decides the per-minute limits and `SYNC_RATE_LIMIT`. `shadow`: memory decides, and the database counts alongside so the two can be compared in the logs. `postgres`: the database decides, so [several instances](#several-instances) share one budget; memory still refuses a flood first, and takes over when the database errors or is slower than 500 ms. `memory`: the database is not used. Any other value means `shadow`, with a warning in the log. |
+| Variable | Default | Dashboard | Purpose |
+|---|---|---|---|
+| `AUTH_RATE_LIMIT` | `10` | yes | Login and challenge requests per minute per IP. Token refresh has its own budget of three times this value, so a device whose session was ended cannot use up the sign-in budget by retrying. |
+| `REGISTER_RATE_LIMIT` | `20` | yes | New registrations per day per IP. |
+| `WAITLIST_RATE_LIMIT` | `10` | yes | Waitlist submissions per hour per IP. |
+| `SYNC_RATE_LIMIT` | `10000` | yes | Authenticated API requests per hour per user (sync, teams, presence, sessions). |
+| `INVITE_RATE_LIMIT` | `20` | yes | Team invitations per hour per user. |
+| `USER_SEARCH_RATE_LIMIT` | `60` | yes | User directory searches per minute per user. |
+| `STRANGER_KNOCK_RATE_LIMIT` | `20` | yes | Terminal-sharing invites to people outside your teams, per hour per sender. |
+| `RATE_LIMIT_SHORT_SOURCE` | `shadow` | no | Who decides the per-minute limits and `SYNC_RATE_LIMIT`. `shadow`: memory decides, and the database counts alongside so the two can be compared in the logs. `postgres`: the database decides, so [several instances](#several-instances) share one budget; memory still refuses a flood first, and takes over when the database errors or is slower than 500 ms. `memory`: the database is not used. Any other value means `shadow`, with a warning in the log. |
 
 Limits with an hourly or daily window (registrations, waitlist, invitations, stranger knocks, and the fixed limits on short codes, join grants, enrolment and verification emails) are counted in the database, so restarting the server does not reset them. To clear them, for example on a test server, run `DELETE FROM rate_limit_hits;` against the database. The per-minute limits and `SYNC_RATE_LIMIT` are decided in memory, and reset on restart, unless `RATE_LIMIT_SHORT_SOURCE=postgres`; their database counters are in `rate_limit_counters`.
 
