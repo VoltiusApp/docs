@@ -27,7 +27,7 @@ echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
 docker compose up -d
 ```
 
-That's it. The server is now running on port `14372` with a bundled Postgres. Every paid feature is unlocked — no `SELF_HOSTED=true` flag to set, no Lemon Squeezy keys, no tier configuration. Migrations run automatically on first start.
+That's it. The server is now running on port `14372` with a bundled Postgres. Every paid feature is unlocked — no `SELF_HOSTED=true` flag to set, no Stripe keys, no tier configuration. Migrations run automatically on first start.
 
 ## Verify
 
