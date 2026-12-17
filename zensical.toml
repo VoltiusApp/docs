@@ -117,6 +117,7 @@ nav = [
     "security/architecture.md",
     "security/encryption.md",
     "security/sync-protocol.md",
+    "security/deploy-in-organisation.md",
   ] },
   { "Reference" = [
     "reference/index.md",

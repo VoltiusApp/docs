@@ -39,6 +39,8 @@ When several layers set a key, the first of these wins: machine policy, then the
 
 ## Keys
 
+This table lists the keys you are most likely to use. [Deploy in an organization](../security/deploy-in-organisation.md#all-keys) lists every key.
+
 | Key | Type | Notes |
 |---|---|---|
 | `server.url` | string | Sync server. Locked: users can only sign in to this server |
@@ -51,7 +53,7 @@ When several layers set a key, the first of these wins: machine policy, then the
 | `plugins.allowInstall` | bool | `false`: users can only install plugins listed in `plugins.install`. Updates of installed plugins still work |
 | `sync.domains.<domain>`, `sync.settings.<id>`, `sync.types.<type>` | bool | Sync switches, e.g. `sync.types.key: false` never syncs SSH keys |
 | `appSettings.toggles.<id>` | bool | Every on/off switch in Settings |
-| `appSettings.locale` | string | One of the supported language codes: `en`, `fr`, `ru`, `zh`, `tr`, `cs`, `pt`, `pt-BR`, `pt-PT`. Range: `allowed` |
+| `appSettings.locale` | string | One of the supported language codes: `en`, `de`, `fr`, `ru`, `zh`, `zh-TW`, `tr`, `cs`, `pt`, `pt-BR`, `pt-PT`, `ja`. Range: `allowed` |
 | `appSettings.terminal.cursorStyle` | string | `bar`, `block` or `underline`. Range: `allowed` |
 | `appSettings.keepalivePreset` | string | `fast`, `balanced`, `tolerant` or `off`. Also applies to hosts that set their own preset. Range: `allowed` |
 | `appSettings.detachedTtlHours` | number | `1`, `6`, `12`, `24`, `72` or `168`. Range: `min`, `max`, `allowed`. Locking or bounding it also turns detached-session expiry on |
