@@ -47,6 +47,8 @@ This table lists the keys you are most likely to use. [Deploy in an organization
 | `server.allowOther` | bool | `false` blocks accounts on any other server. Scheme, host, port and path must match `server.url`, so `https://api.acme.com` does not admit `http://acme.com` or `https://www.acme.com` |
 | `server.previousUrls` | list of URLs | Addresses `server.url` used to have. Locked only. See [Moving the server](#moving-the-server) |
 | `sshConfig.import` | bool | The `~/.ssh/config` import switch |
+| `updates.check` | bool | `false`: Voltius never contacts the update service. Desktop only |
+| `updates.autoDownload` | bool | Locks the "Auto-download updates" switch. Desktop only |
 | `enrollment.token` | string | An [enrolment token](../teams/enrollment-tokens.md). Locked only, never under `defaults`. Write it with `voltius-cli enroll`. Voltius asks people on the machine to sign in to the token's team, and the team's policy applies to every account on the machine. See [Team policy on enrolled machines](../teams/enrollment-tokens.md#team-policy-on-enrolled-machines) |
 | `plugins.install` | list of plugin ids | Locked: installed and can't be removed. Default: installed once, users may remove it |
 | `plugins.enabled` / `plugins.disabled` | list of plugin ids | Forced on / off (locked), or turned on / off once (default) |

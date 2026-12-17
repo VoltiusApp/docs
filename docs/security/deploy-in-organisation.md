@@ -73,7 +73,7 @@ Voltius ignores keys it doesn't know, so a newer file still works on an older Vo
 
 ## Example: a locked-down company
 
-This file pins a self-hosted server, refuses every other server, turns off plugin installs and the `~/.ssh/config` import, and makes the app lock after at most 15 minutes.
+This file pins a self-hosted server, refuses every other server, turns off plugin installs, the `~/.ssh/config` import and update checks, and makes the app lock after at most 15 minutes.
 
 ```json
 {
@@ -88,7 +88,8 @@ This file pins a self-hosted server, refuses every other server, turns off plugi
     "security.systemAuthRequireTpm": true,
     "appSettings.toggles.mcp-server": false,
     "appSettings.toggles.plugin-install-review": true,
-    "appSettings.detachedTtlHours": { "$range": { "max": 24 } }
+    "appSettings.detachedTtlHours": { "$range": { "max": 24 } },
+    "updates.check": false
   },
   "defaults": {
     "appSettings.timeFormat": "24h"
@@ -108,6 +109,7 @@ This file pins a self-hosted server, refuses every other server, turns off plugi
 | `appSettings.toggles.mcp-server: false` | The [MCP server](../integrations/mcp.md) stays off |
 | `appSettings.toggles.plugin-install-review: true` | Users always see a plugin's permissions before it installs |
 | `appSettings.detachedTtlHours` | Detached terminal sessions close after 24 hours at most |
+| `updates.check: false` | Voltius never contacts the update service. You deploy new versions yourself |
 | `defaults` | 24-hour clock to start with. Users may change it |
 
 Check the file, then install it as the machine policy. `--replace` makes the machine file exactly this file:
@@ -231,6 +233,15 @@ This is every key Voltius knows. `voltius-cli policy show --json` lists them too
 | `security.systemAuthRequireTpm` | bool | Yes | No |  | `true`: on Windows, unlocking with Windows Hello needs a key held by the TPM. A Hello key kept in software is refused. No effect on other platforms |
 | `sshConfig.import` | bool | Yes | No |  | `false` turns off the `~/.ssh/config` import and hides its first-run prompt. `true` only stops users from turning it off once it is on |
 
+### Updates
+
+Desktop only. Both keys are machine-only: a team policy can't set them.
+
+| Key | Type | Lock | Default | Range | Effect |
+|---|---|---|---|---|---|
+| `updates.check` | bool | Yes | No |  | `false`: Voltius never asks the update service for a new version. No check at launch or every 4 hours, and the "Check for update" buttons are greyed out. Deploy new versions with your own tools |
+| `updates.autoDownload` | bool | Yes | No |  | Locks the "Auto-download updates" switch on or off |
+
 ### Connections and terminal
 
 | Key | Type | Lock | Default | Range | Effect |
@@ -314,5 +325,5 @@ These bool keys choose what syncs between the user's devices. `false` keeps it o
 - No key blocks local accounts, which have no server.
 - No key turns off [local network sync](../sync/local-network.md).
 - On macOS and Linux, Voltius does not check the owner of `policy.json`. Protect it with file permissions.
-- Some keys can't be set as a default: `server.allowOther`, `server.previousUrls`, `plugins.allowInstall`, `sshConfig.import`, the `security.*` keys and the sync keys. Put them under `policy`.
+- Some keys can't be set as a default: `server.allowOther`, `server.previousUrls`, `plugins.allowInstall`, `sshConfig.import`, the `security.*` keys, the `updates.*` keys and the sync keys. Put them under `policy`.
 - Sync providers such as GitHub Gist are plugins. `plugins.allowInstall: false` stops users adding one. If one is already installed, list its id in `plugins.disabled`.

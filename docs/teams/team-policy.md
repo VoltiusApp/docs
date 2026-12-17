@@ -67,6 +67,7 @@ These keys are machine-only. Voltius reports them as errors when you import:
 - `server.url`, `server.allowOther` and `server.previousUrls`
 - `enrollment.token`
 - `plugins.install`
+- `updates.check` and `updates.autoDownload`
 
 A team policy has no `defaults` section.
 
