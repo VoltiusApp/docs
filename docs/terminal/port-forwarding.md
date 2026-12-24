@@ -6,7 +6,7 @@ icon: lucide/arrow-left-right
 
 ![The Ports panel listing active port forwards in a live SSH session](../assets/screenshots/port-forwarding.png){ .voltius-shot }
 /// caption
-The Ports panel — auto-detected and manually created forwards, live. Type a port to forward one.
+The Ports panel: detected and manually created forwards, live. Type a port to forward one.
 ///
 
 Three tunnel types, mapped to the OpenSSH equivalents.
@@ -38,6 +38,27 @@ Three tunnel types, mapped to the OpenSSH equivalents.
     Set **Who can connect** to **Network** and other devices can use your machine's address and that port as their proxy too.
 
     Use case: browse as if from inside the server's network.
+
+## Detected ports
+
+When a server starts listening on a port during an SSH session, Voltius notices it. **Settings → Port Forwarding → Detected ports** decides what happens next:
+
+| Choice | What happens |
+| --- | --- |
+| **Ask** (default) | The port is listed under **Detected** in the **Ports** panel and a notification offers to forward it. Nothing opens until you choose **Forward**. Ports already open when you connect are listed without a notification |
+| **Selected ports** | Ports on your **Ports to forward** list open automatically. The others are only listed |
+| **All ports** | Every detected port opens automatically, except common system and database ports such as 22 and 5432 |
+| **Off** | Voltius does not look for ports |
+
+**Ports to forward** takes ports and ranges, separated by commas: `3000, 8000-8999`. A port you list opens even if **All ports** would skip it. Changes to these settings apply the next time a host connects. Switching to **Ask** or **Off** then closes the ports that opened automatically; saved rules and ports you forwarded yourself stay open.
+
+A host can have its own choice, and its own list, in the **Advanced** part of its form. **Always forward on this host**, under the detected ports, sets that host to **All ports**.
+
+### Pausing
+
+With **Selected ports** or **All ports**, the pause button at the top of the **Ports** panel stops automatic forwarding on that host. You can also right-click the status bar, or on a phone use the row on the **Port Forwarding** page. Pausing closes the ports that opened automatically. Saved rules and ports you forwarded yourself stay open.
+
+The pause lasts until you resume or close the host's last terminal. The status bar shows **paused** meanwhile.
 
 ## Creating a rule
 
@@ -88,7 +109,7 @@ A **Custom** address has to belong to the machine that listens. For a remote rul
 
 ## Running
 
-Each rule card has a play/pause button (**Resume forwarding** / **Pause forwarding**) and a live status dot. Auto-detected and ad-hoc forwards appear per host in the **Active session forwards** section at the top of the page.
+Each rule card has a play/pause button (**Resume forwarding** / **Pause forwarding**) and a live status dot. Detected and ad-hoc forwards appear per host in the **Active session forwards** section at the top of the page.
 
 A rule that cannot start turns red and says why on its row, for example **This computer has no address 192.168.1.2**. The same reason shows in the terminal's **Ports** panel. It stays until the next attempt.
 

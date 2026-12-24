@@ -249,6 +249,8 @@ Desktop only. Both keys are machine-only: a team policy can't set them.
 | `appSettings.proxy` | object | Yes | Yes |  | Global proxy: `mode` (`none`, `system`, `socks5`, `http`, `https`), plus `host` and `port` unless the mode is `none` or `system`. Optional `username`. Never a password. A lock also applies to every host |
 | `appSettings.authTimeoutSecs` | number | Yes | Yes | `min`, `max` | SSH authentication timeout in seconds, 5 to 600. A lock or range also applies to hosts that set their own timeout |
 | `appSettings.keepalivePreset` | string | Yes | Yes | `allowed` | `fast`, `balanced`, `tolerant` or `off`. A lock or range also applies to hosts that set their own preset |
+| `appSettings.detectedPorts` | string | Yes | Yes | `allowed` | What happens to [ports a server opens](../terminal/port-forwarding.md#detected-ports): `ask`, `selected`, `auto` (all ports) or `off`. A lock or range also applies to hosts that set their own choice |
+| `appSettings.forwardPorts` | string | Yes | Yes |  | Ports that `selected` forwards, for example `3000, 8000-8999`. A lock also applies to hosts that set their own list |
 | `appSettings.detachedTtlHours` | number | Yes | Yes | `min`, `max`, `allowed` | How long an idle detached session lives: `1`, `6`, `12`, `24`, `72` or `168` hours. A lock or range forces session expiry on |
 | `appSettings.terminal.preferredShell` | string | Yes | Yes | `allowed` | Default shell for local terminals, a path or a name. `allowed` is a list of shells. Desktop only |
 | `appSettings.terminal.cursorStyle` | string | Yes | Yes | `allowed` | `bar`, `block` or `underline` |
@@ -282,7 +284,7 @@ Every on/off switch in Settings is a bool key. Each can be locked, set as a defa
 | `appSettings.toggles.paste-image-as-path` | Paste images as a file path | On |
 | `appSettings.toggles.volume-down-ctrl` | Use Volume Down as Ctrl (Android) | Off |
 | `appSettings.toggles.keyword-highlight` | Keyword highlighting | On |
-| `appSettings.toggles.auto-forward` | Automatic port forwarding | On |
+| `appSettings.toggles.auto-forward` | Replaced by `appSettings.detectedPorts`. `true` still means `auto` and `false` means `off` | None |
 | `appSettings.toggles.forwarding-notifications` | Port forwarding notifications | Off |
 | `appSettings.toggles.sftp-tar` | SFTP tar acceleration | On |
 | `appSettings.toggles.sftp-autorefresh` | SFTP auto-refresh | On |
