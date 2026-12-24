@@ -50,9 +50,9 @@ When a server starts listening on a port during an SSH session, Voltius notices 
 | **All ports** | Every detected port opens automatically, except common system and database ports such as 22 and 5432 |
 | **Off** | Voltius does not look for ports |
 
-**Ports to forward** takes ports and ranges, separated by commas: `3000, 8000-8999`. A port you list opens even if **All ports** would skip it. Changes to these settings apply the next time a host connects. Switching to **Ask** or **Off** then closes the ports that opened automatically; saved rules and ports you forwarded yourself stay open.
+**Ports to forward** takes ports and ranges, separated by commas: `3000, 8000-8999`. A port you list opens even if **All ports** would skip it. Changes apply to connected hosts right away: switching to **Ask** or **Off**, or taking a port off the list, closes the ports that opened automatically. Saved rules and ports you forwarded yourself stay open.
 
-A host can have its own choice, and its own list, in the **Advanced** part of its form. **Always forward on this host**, under the detected ports, sets that host to **All ports**.
+A host can have its own choice, and its own list, in the **Advanced** part of its form. **Always forward on this host**, under the detected ports, sets that host to **All ports**. It is greyed out on team hosts, where it would change the setting for everyone; edit the host to do that.
 
 ### Pausing
 
