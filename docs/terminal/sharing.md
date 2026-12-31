@@ -35,6 +35,14 @@ Click **Share** in the title bar while a terminal is focused. Pick **People** to
 
 You stay the host. **Revoke** in the multiplayer bar takes control back, **Withdraw** in the Share popover removes someone you invited, and **Stop** ends the session for everyone.
 
+## If the connection drops
+
+From the first Voltius release after 0.92.0, a shared session rides out a dropped connection or a server restart. The host and guests all need that version or later; with an older app the session ends as before.
+
+- **The host drops.** Guests see **Reconnecting…** in the multiplayer bar. If the host is back within 45 seconds the session carries on; if not, it ends.
+- **The server restarts.** Everyone's app reconnects on its own, and guests' terminals are redrawn from the host's screen and its recent scrollback. A guest's own scrollback from before the restart is not kept. If the server stays out of reach for about a minute, the app stops trying and reports the session as ended.
+- **The session is gone.** If the session ended while you were away, or the host removed you, the app tells you the session has ended instead of retrying.
+
 ## Audit
 
 Terminal sharing is not recorded in the [audit log](../teams/audit-logs.md), except when an AI agent shares, unshares, or hands off control through MCP (Teams/Business).

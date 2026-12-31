@@ -15,6 +15,8 @@ The list of remote host fingerprints Voltius has pinned. Equivalent to OpenSSH's
 
 The first time you connect to a host, Voltius trusts its fingerprint and pins it here automatically (trust on first use). Later connections must present the same key.
 
+RDP hosts, and VNC hosts that use TLS, pin their certificate here the same way. See [Remote desktop](../connections/remote-desktop.md#security).
+
 ## What to do here
 
 | Action | Why |

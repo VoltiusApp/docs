@@ -9,7 +9,7 @@ icon: lucide/share-2
 Share a live terminal with your team. Everyone in the session shows up in the bar — you keep control until you hand it off, and can stop sharing at any time.
 ///
 
-See [Terminal → Sharing](../terminal/sharing.md) for the user-side walkthrough. This page covers the **org-level controls**.
+See [Terminal → Sharing](../terminal/sharing.md) for the user-side walkthrough, including [what happens when the connection drops](../terminal/sharing.md#if-the-connection-drops). This page covers the **org-level controls**.
 
 ## Team controls
 

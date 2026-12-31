@@ -7,7 +7,7 @@ icon: lucide/book-open
 The `PluginAPI` object is passed to your `register` function and is the only interface to the host app.
 
 !!! note "Not yet covered on this page"
-    `api.snippets`, `api.portForwards`, `api.knownHosts`, `api.history`, `api.transfers`, `api.health`, `api.panes`, `api.team`, `api.sharing`, `api.settings`, `api.account`, `api.importExport` and the `api.plugins` inventory verbs exist too. Their signatures and permissions are in the typings shipped as [`@voltius/plugin-types`](https://www.npmjs.com/package/@voltius/plugin-types).
+    `api.snippets`, `api.portForwards`, `api.knownHosts`, `api.history`, `api.transfers`, `api.health`, `api.panes`, `api.team`, `api.sharing`, `api.settings`, `api.account`, `api.databases`, `api.importExport` and the `api.plugins` inventory verbs exist too. Their signatures and permissions are in the typings shipped as [`@voltius/plugin-types`](https://www.npmjs.com/package/@voltius/plugin-types).
 
 ---
 
@@ -910,8 +910,21 @@ read: `terminal:read` reads your content and `keychain:read` your secrets, while
 | `sftp:read` | `sftp.list/stat/readText` — read files on any host and on this machine |
 | `sftp:write` | `sftp.writeText/mkdir/rename/delete/transfer` — write, move and delete those files |
 | `host:exec` | `host.exec/stream` — run any command, as the user, on any open session's machine and read its output; `kubernetes.exec.open` — a pod shell in a new tab |
+| `local:exec` | `sessions.openLocalCommand`: run any program on this computer in a terminal tab |
+| `local:key` | `sessions.openLocalCommand` with `keyFromConnectionId`: hand a saved connection's private key to that program as a temporary file (needs `local:exec` too) |
+| `snippets:run` | `snippets.run`: run a saved snippet on a host, connecting if needed (needs `snippets:read` too) |
 | `vaults:write` | `vaults.create/rename/delete` — including a cascading delete of a vault's contents |
 | `folders:write` | `folders.create/rename/delete` — folder deletion cascades |
+| `known_hosts:write` | `knownHosts.trust/delete`: trust an SSH host key, or delete a trusted one |
+| `history:read` | `history.search`: search the commands typed in terminals, which can contain secrets |
+| `transfers:write` | `transfers.cancel/retry`: including transfers the user started |
+| `team:write` | `team.invite/removeMember/setMemberRole`: invite and remove members and change their roles |
+| `sharing:write` | `sharing.share/unshare/handoffControl`: stream a live terminal to team members, stop sharing, and hand over control |
+| `settings:write` | `settings.set`: change any app setting, including ones that turn off a safeguard |
+| `plugins:manage` | `plugins.list/search/install/update/uninstall/setEnabled/config/configure/sources/addSource/removeSource`: manage plugins and marketplace sources |
+| `importexport:read` | `importExport.export`: export connections, identities, keys, snippets and port forwards. Bundles with secrets must be encrypted. |
+| `importexport:write` | `importExport.import/sshConfigSync`: import objects into a vault |
+| `database:query` | `databases.query/export/draft/stageChanges/cancel`: read table data in open database tabs, and prepare SQL or changes for the user to run |
 | `audit` | `audit.record` — write rows into this device's or a team's audit log |
 | `audit:read` | `audit.query` — read this device's audit log |
 | `mcp:contribute` | `mcp.registerTools` — expose tools to any connected AI agent |
@@ -926,6 +939,14 @@ read: `terminal:read` reads your content and `keychain:read` your secrets, while
 |------------|---------|
 | `vaults:read` | `vaults.list` |
 | `folders:read` | `folders.list` |
+| `known_hosts:read` | `knownHosts.list` |
+| `transfers:read` | `transfers.list` |
+| `health:read` | `health.pingStatus` |
+| `team:read` | `team.list/members/keyStatus`, and `audit.query` for a team's log (needs `audit:read` too) |
+| `sharing:read` | `sharing.list/shareRefusal` |
+| `settings:read` | `settings.list/get/consequenceOf` |
+| `account:read` | `account.subscription` |
+| `database:read` | `databases.list/schema/databases/tabs/whenConnected` |
 | `metrics:read` | `metrics.start/stop/onSnapshot/getSystemInfo` |
 | `processes:read` | `processes.start/stop/onSnapshot` |
 | `docker:read` | every Docker `list`/`services`/`checkUpdate` verb and all of `logs.*` |

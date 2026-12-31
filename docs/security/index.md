@@ -9,6 +9,7 @@ Voltius is built on a **local-first, zero-knowledge** model.
 - **[Architecture](architecture.md)** — components and trust boundaries
 - **[Encryption](encryption.md)** — the cryptographic primitives
 - **[Sync protocol](sync-protocol.md)** — full diagram of account creation, vault unlock, and remote sync
+- **[Deploy in an organization](deploy-in-organisation.md)** — pin your server and lock Voltius down on managed machines
 
 ## TL;DR
 

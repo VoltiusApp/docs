@@ -34,9 +34,11 @@ nav = [
     "connections/ssh.md",
     "connections/sftp.md",
     "connections/serial.md",
+    "connections/remote-desktop.md",
     "connections/local-terminal.md",
     "connections/jump-hosts.md",
     "connections/containers.md",
+    "connections/databases.md",
   ] },
   { "Organization" = [
     "organization/index.md",
@@ -115,6 +117,7 @@ nav = [
     "security/architecture.md",
     "security/encryption.md",
     "security/sync-protocol.md",
+    "security/deploy-in-organisation.md",
   ] },
   { "Reference" = [
     "reference/index.md",
