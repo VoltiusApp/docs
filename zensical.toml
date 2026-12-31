@@ -18,6 +18,9 @@ Copyright &copy; 2026 Killian Pavy &middot;
 <a href="https://voltius.app">voltius.app</a>
 """
 
+# Fail the build on broken links and anchors
+strict = true
+
 extra_css = ["stylesheets/extra.css"]
 
 nav = [
@@ -137,6 +140,7 @@ nav = [
 language = "en"
 features = [
     "announce.dismiss",
+    "content.action.copy",
     "content.action.edit",
     "content.action.view",
     "content.code.annotate",
@@ -180,6 +184,43 @@ toggle.name = "Switch to light mode"
 [project.theme.font]
 text = "Inter"
 code = "JetBrains Mono"
+
+# ----------------------------------------------------------------------------
+# Plugins (built into Zensical, nothing to install)
+# ----------------------------------------------------------------------------
+[project.plugins.search]
+
+# Per-page <meta name="description">, taken from the first paragraph
+[project.plugins.meta-descriptions]
+trim = true
+
+# Open Graph / Twitter cards
+[project.plugins.social]
+
+[project.plugins.social.cards_layout_options]
+background_color = "#0b1f24"
+color = "#57c7d8"
+
+[project.plugins.redirects.redirect_maps]
+"connections/docker.md" = "connections/containers.md"
+
+# llms.txt, Markdown copy of each page, "Copy as Markdown" button
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+"Getting Started" = ["getting-started/*.md"]
+"Connections" = ["connections/*.md"]
+"Organization" = ["organization/*.md"]
+"Keychain" = ["keychain/*.md"]
+"Terminal" = ["terminal/*.md"]
+"Sync & Accounts" = ["sync/*.md"]
+"Plugins" = ["plugins/*.md"]
+"Integrations" = ["integrations/*.md"]
+"Teams & Business" = ["teams/*.md"]
+"Self-Hosting" = ["self-hosting/*.md"]
+"Security" = ["security/*.md"]
+"Reference" = ["reference/*.md"]
 
 # ----------------------------------------------------------------------------
 # Social links in the footer
