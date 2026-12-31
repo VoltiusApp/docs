@@ -4,7 +4,7 @@ icon: lucide/credit-card
 
 # Billing
 
-Subscriptions are handled by [Stripe](https://stripe.com/), which acts as reseller and merchant of record: VAT or sales tax is included where applicable. Manage yours from your account page at **[app.voltius.app](https://app.voltius.app)**, under **Current plan**. **Manage billing →** there opens Stripe's billing portal, where you can update your card, download invoices and cancel.
+Subscriptions are handled by [Stripe](https://stripe.com/), which acts as merchant of record: VAT or sales tax is included where applicable. Manage yours from your account page at **[app.voltius.app](https://app.voltius.app)**, under **Current plan**. **Manage billing →** there opens Stripe's billing portal, where you can update your card, download invoices and cancel.
 
 ## Plans
 
