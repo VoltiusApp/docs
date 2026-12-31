@@ -21,7 +21,7 @@ Every member gets a role. Expand a built-in role to see exactly what it allows.
 
 ## What View secrets protects
 
-Without **View secrets**, the app doesn't show a password or private key to a member, but still uses it to connect. To do that, their device has to receive it. The app keeps it hidden, but someone technical could read it with a modified app. Treat **Connect** as trusting that person with the credential, and change the password when they leave.
+Without **View secrets**, the app doesn't show a password or private key to a member, but still uses it to connect. To do that, their device has to receive it. The app keeps it hidden, but someone technical could still get it, with a modified app or by rerouting connections on their own device. Treat **Connect** as trusting that person with the credential, and change the password when they leave.
 
 The app also keeps a hidden credential where it is:
 
