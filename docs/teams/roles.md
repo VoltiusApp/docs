@@ -17,7 +17,17 @@ Every member gets a role. Expand a built-in role to see exactly what it allows.
 | **Manager** | Everything an Editor can, plus the audit log, inviting people and managing members and roles. |
 | **Editor** | Add and change hosts, identities, keys, folders and snippets. |
 | **Member** | Connect and see credentials, and edit snippets, but not change hosts or keys. |
-| **Connect-only** | Open connections without ever seeing the credentials behind them. |
+| **Connect-only** | Open connections, without the app showing the credentials behind them (see [what View secrets protects](#what-view-secrets-protects)). |
+
+## What View secrets protects
+
+Without **View secrets**, the app doesn't show a password or private key to a member, but still uses it to connect. To do that, their device has to receive it. The app keeps it hidden, but someone technical could still get it, with a modified app or by rerouting connections on their own device. Treat **Connect** as trusting that person with the credential, and change the password when they leave.
+
+The app also keeps a hidden credential where it is:
+
+- Editing hosts, identities and keys needs **View secrets**. Without it, those edit permissions have no effect.
+- Copying or moving an item with credentials out of a team vault needs **View secrets** and **Copy secrets**.
+- An identity whose secrets are hidden can't be linked to another host. Hosts that already use it keep connecting.
 
 ## Business: granular permissions
 
