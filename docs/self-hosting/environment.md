@@ -161,6 +161,7 @@ People can sign in with Google, GitHub or your own OpenID Connect provider, such
 | `OIDC_ISSUER_URL` | unset | Your provider's issuer: the address in front of `/.well-known/openid-configuration`. It must use `https`. |
 | `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | unset | The client you created for Voltius at that provider. |
 | `OIDC_NAME` | `SSO` | What the app calls your provider, as in **Continue with Acme**. |
+| `OIDC_CA_FILE` | unset | Only when your provider's certificate comes from your own certificate authority: the path, inside the container, of that authority's certificate in PEM format. Mount the file into the container. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | unset | A Google OAuth client of the type "Web application". |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | unset | A GitHub OAuth app. |
 
@@ -170,9 +171,13 @@ At the provider, create a confidential client and allow this redirect address, w
 https://api.example.com/v1/auth/external/callback
 ```
 
-Your own provider must send an email address for each person, through the `openid email` scopes. An address it marks as not verified is refused. For Microsoft Entra ID, use the issuer with your tenant ID (`https://login.microsoftonline.com/<tenant ID>/v2.0`), not the one with `common`.
+Your own provider must send an email address for each person, through the `openid email` scopes. The server does not take the provider's word that an address is verified: if it can send email, people confirm their address as they would after a password sign-up. For Microsoft Entra ID, use the issuer with your tenant ID (`https://login.microsoftonline.com/<tenant ID>/v2.0`), not the one with `common`.
 
-The server refuses to start when only some of a provider's variables are set. It does start when your own provider is down: signing in with it then shows an error, and passwords keep working.
+With `REGISTRATION_ENABLED=false`, a provider signs in existing accounts only; new people need an invitation or an enrolment link.
+
+To move to another provider, change the variables. At the next sign-in, people enter their master password once to connect the new one.
+
+The server refuses to start when a provider's id, secret or issuer is missing while another is set. It does start when your own provider is down: signing in with it then shows an error, and passwords keep working.
 
 !!! note "A provider does not open the vault"
     It only proves who someone is, and the server never receives a key. On a new device, people still enter their master password or recovery key, or approve the sign-in from a device that is already signed in. Resetting someone's password at the provider does not give access to their vault.
