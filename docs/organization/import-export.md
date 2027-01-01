@@ -26,7 +26,7 @@ Open it from the **Import/Export** button in the Hosts toolbar (its menu lists e
 | **ZOC Terminal** | **Auto-extract** reads the Host Directory of the newest local ZOC install. Or drop `HostDirectory.zhd` — in `Documents\ZOC9 Files\Options` (Windows) or `~/Library/Application Support/ZOC9 Files/Options` (macOS). | SSH and serial entries, folders. Saved passwords are not imported. |
 | **OpenSSH** | On desktop, reads `~/.ssh/config` and the files it `Include`s. On mobile, paste the config or pick the file, then add the key files. | Hosts, the private keys they name, and `ProxyJump` jump hosts. See [OpenSSH config](#openssh-config). |
 | **Remmina** | **Auto-extract** reads the profiles in `~/.local/share/remmina`, `~/.remmina` or the Flatpak install (Linux). Or drop a `.remmina` file. | RDP, VNC and SSH profiles, groups as folders, and the passwords Remmina saved itself. Passwords kept in the system keyring are not imported. Other protocols are skipped. |
-| **RDP file** | Open a `.rdp` file saved by Remote Desktop Connection (`mstsc`), or paste it. | One [RDP host](../connections/remote-desktop.md), named after the file: address, port, username and domain. The saved password is tied to the Windows account that wrote the file, so it is not imported. An RD Gateway is. |
+| **RDP file** | Open a `.rdp` file saved by Remote Desktop Connection (`mstsc`), or paste it. | One [RDP host](../connections/remote-desktop.md), named after the file: address, port, username, domain and RD Gateway. The saved password is tied to the Windows account that wrote the file, so it is not imported. |
 
 Telnet hosts only connect once Telnet is turned on under **Settings → Hosts**.
 

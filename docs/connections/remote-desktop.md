@@ -27,11 +27,13 @@ An RDP host in the connection form.
 | **Username** / **Password** | empty, or pick a **Keychain Identity** |
 | **Domain** (RDP, optional) | empty for a local account; set it for a domain account, such as `CORP` or `corp.example.com` |
 | **Domain controller (KDC)** (RDP, optional) | the KDC for Kerberos sign-in, as `host` or `host:port`; leave empty to find it from the domain |
+| **RD Gateway** (RDP, optional) | empty to connect directly; otherwise the gateway's address, on port 443 unless you add `:port` |
+| **Gateway sign-in** (RDP) | the same as the host, or pick a **Keychain Identity** |
 | **View only** | off |
 
 - **Username** is optional for VNC. On a Mac, use the account name you sign in with.
 - **View only** opens the desktop without sending keyboard, mouse or clipboard. The tab's toolbar can turn it off.
-- **Hosts Chaining**, **Port Knocking**, **Wake-on-LAN** and **Proxy** work as for SSH hosts. See [Jump hosts](jump-hosts.md).
+- **Hosts Chaining**, **Port Knocking**, **Wake-on-LAN** and **Proxy** work as for SSH hosts. See [Jump hosts](jump-hosts.md). With an RD Gateway, hosts chaining, port knocking and the proxy don't apply: Voltius connects to the gateway directly.
 
 The host saves in your vault like any other: folders, tags, sync and team vaults included. Double-click the card to open it in a tab. Desktops go in [split panes](../terminal/panes.md) like terminals.
 
@@ -44,9 +46,9 @@ To open a desktop without saving a host, type `rdp://host` or `vnc://host:5901` 
 NLA uses Kerberos when the host has a domain and its domain controller answers, and NTLM otherwise:
 
 - Voltius uses the **Domain controller (KDC)** field when it is set. When it is empty, it looks the KDC up from the domain (or the `DOMAIN\user` / `user@domain` part of the username): `krb5.conf` or the Windows registry first, then DNS `_kerberos._tcp` records. Use the full domain name, such as `corp.example.com`, for the DNS lookup to work.
-- Android does not look up the KDC. Fill in the field to use Kerberos there, otherwise the sign-in uses NTLM.
+- Android does not look up the KDC. Fill in the field to use Kerberos for the host, otherwise the sign-in uses NTLM. The sign-in to an RD Gateway always uses NTLM there.
 - On Linux, signing in to an RD Gateway, or to a host in another domain than the user's, uses Kerberos only when `krb5.conf` lists the KDCs. Otherwise it uses NTLM.
-- Kerberos traffic goes through the host's jump hosts or proxy, like the desktop connection. The DNS lookup runs on your device, so behind a jump host fill in the KDC field.
+- Kerberos traffic goes through the host's jump hosts or proxy, like the desktop connection, unless an RD Gateway is set. The DNS lookup runs on your device, so behind a jump host fill in the KDC field.
 - A KDC typed in the field that does not answer stops the connection with an error. A KDC found by lookup that does not answer means NTLM.
 - When Kerberos sign-in fails after the KDC answered, for example because the host name is not the computer's name in the domain or the clocks differ by more than 5 minutes, Voltius connects again with NTLM.
 - Hosts reached by IP address always use NTLM, as Windows does. Use the host name to sign in with Kerberos.
@@ -76,6 +78,7 @@ The first time Voltius sees a host's certificate, it pins it in [Known hosts](..
 | **1:1** | actual size; scroll to see the rest |
 | **Resize** | resizes the remote desktop to fit the tab. Only shown when the server supports it |
 | **View only** | watch the screen without sending keyboard, mouse or clipboard |
+| **Files** (RDP) | shows the files copied on the remote computer, and sends yours |
 | **Full screen** | the desktop fills the screen |
 | **Disconnect** | closes the session |
 
@@ -84,6 +87,7 @@ A tab you are not looking at stops drawing until you come back to it.
 ## Clipboard and keyboard
 
 - **Clipboard**: text, both ways. Copy on one side, paste on the other.
+- **Files** (RDP): copy them on the remote computer, then get them from **Files** in the toolbar. To send local files, drop them on the desktop, or use **Send files…** and paste on the remote computer. Copying local files with Ctrl+C does not send them. Phones can send files but not folders.
 - **Keyboard**: Voltius sends the physical keys, so your local layout does not matter and AltGr works. Held keys repeat.
 - **Caps Lock, Num Lock, Scroll Lock** follow your keyboard each time the desktop gets focus.
 
@@ -116,5 +120,5 @@ With a hardware keyboard connected, the keys row and drawer are hidden.
 
 ## Not supported yet
 
-- **RDP**: H.264 (AVC) graphics, audio, drive redirection, multiple monitors and KDC proxies.
+- **RDP**: H.264 (AVC) graphics, audio, images through the clipboard, drive redirection, multiple monitors and KDC proxies.
 - **VNC**: copying files. The clipboard is text only.
