@@ -71,4 +71,49 @@ docker compose pull
 docker compose up -d
 ```
 
+The [release notes](https://github.com/VoltiusApp/server/releases) list what changed, including new settings and database migrations.
+
 Update the server whenever you update the app. An older server can make the app turn features off — for example, it locks your team's custom roles and permissions, and lock policies can't be set.
+
+### Choosing a version
+
+`SERVER_TAG` in `.env` picks the server image:
+
+| Tag | Meaning |
+|---|---|
+| `latest` | The newest build of the server's `main` branch. Moves on every change. The default. |
+| `stable` | The newest release. |
+| `<version>` | One release, such as `0.2.0`. Never changes. |
+| `sha-<short>` | One exact build. Never changes. |
+
+With `stable` you move from release to release instead of with every change. Security fixes reach you with the next release.
+
+```bash
+echo "SERVER_TAG=stable" >> .env
+docker compose pull
+docker compose up -d
+```
+
+If your `compose.yml` is older than this setting, change the server's `image` line to `ghcr.io/voltiusapp/voltius-server:${SERVER_TAG:-latest}`.
+
+Before you go from `latest` to `stable`, make sure the newest release isn't older than what you run.
+
+### Going back to an older version
+
+Set `SERVER_TAG` to the older version and run `docker compose up -d`. This doesn't undo database migrations, and an older server may not work with the newer database. So make a dump before each update:
+
+```bash
+docker compose exec -T db pg_dump -U voltius -Fc voltius > voltius.dump
+```
+
+If the older server has problems with the database, load the dump. Everything since then is lost:
+
+```bash
+docker compose stop server
+docker compose exec -T db dropdb -U voltius --force voltius
+docker compose exec -T db createdb -U voltius voltius
+docker compose exec -T db pg_restore -U voltius -d voltius < voltius.dump
+docker compose up -d
+```
+
+The commands are for the bundled Postgres with its default user and database name.
