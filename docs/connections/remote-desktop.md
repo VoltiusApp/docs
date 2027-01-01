@@ -44,6 +44,8 @@ To open a desktop without saving a host, type `rdp://host` or `vnc://host:5901` 
 NLA uses Kerberos when the host has a domain and its domain controller answers, and NTLM otherwise:
 
 - Voltius uses the **Domain controller (KDC)** field when it is set. When it is empty, it looks the KDC up from the domain (or the `DOMAIN\user` / `user@domain` part of the username): `krb5.conf` or the Windows registry first, then DNS `_kerberos._tcp` records. Use the full domain name, such as `corp.example.com`, for the DNS lookup to work.
+- Android does not look up the KDC. Fill in the field to use Kerberos there, otherwise the sign-in uses NTLM.
+- On Linux, signing in to an RD Gateway, or to a host in another domain than the user's, uses Kerberos only when `krb5.conf` lists the KDCs. Otherwise it uses NTLM.
 - Kerberos traffic goes through the host's jump hosts or proxy, like the desktop connection. The DNS lookup runs on your device, so behind a jump host fill in the KDC field.
 - A KDC typed in the field that does not answer stops the connection with an error. A KDC found by lookup that does not answer means NTLM.
 - When Kerberos sign-in fails after the KDC answered, for example because the host name is not the computer's name in the domain or the clocks differ by more than 5 minutes, Voltius connects again with NTLM.
@@ -114,5 +116,5 @@ With a hardware keyboard connected, the keys row and drawer are hidden.
 
 ## Not supported yet
 
-- **RDP**: H.264 (AVC) graphics, audio, file copy through the clipboard, drive redirection, multiple monitors, RD Gateway and KDC proxies.
-- **Clipboard**: text only, for both RDP and VNC.
+- **RDP**: H.264 (AVC) graphics, audio, drive redirection, multiple monitors and KDC proxies.
+- **VNC**: copying files. The clipboard is text only.

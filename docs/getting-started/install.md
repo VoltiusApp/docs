@@ -33,7 +33,7 @@ Download from **[voltius.app](https://voltius.app#download)** or [GitHub release
     curl -fsSL https://repo.voltius.app/setup.sh | sudo bash
     ```
 
-    This adds the Voltius repo and installs the app; afterwards it stays current via `sudo apt upgrade` / `sudo dnf upgrade`. Per-distro and manual steps are in the [README](https://github.com/VoltiusApp/voltius#-install). `amd64`/`x86_64` and `arm64`/`aarch64` are both provided.
+    This adds the Voltius repo and installs the app; afterwards it stays current via `sudo apt upgrade` / `sudo dnf upgrade`. Per-distro and manual steps are in the [install guide](https://github.com/VoltiusApp/voltius/blob/main/docs/install.md) on GitHub. `amd64`/`x86_64` and `arm64`/`aarch64` are both provided.
 
     **Or download a single package:**
 

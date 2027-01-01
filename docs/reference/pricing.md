@@ -44,4 +44,4 @@ Teams and Business have a 3-user minimum.
 
 ## Compared to Termius
 
-See the [README's comparison table](https://github.com/VoltiusApp/voltius#%EF%B8%8F-comparison) for a feature-by-feature side-by-side.
+See the [comparison table](https://github.com/VoltiusApp/voltius/blob/main/docs/comparison.md) for a feature-by-feature side-by-side.
