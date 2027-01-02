@@ -64,6 +64,19 @@ docker compose up -d
 
 The dashboard binds to host port `3001` on every interface. Open `http://<tailscale-ip>:3001/admin/login` and sign in with one of the emails in `ADMIN_EMAILS` plus the shared `ADMIN_PASSWORD`.
 
+## Updating
+
+Update the server first, then the dashboard:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+If you set up the dashboard while it was still built on your own server, run `git pull` once before that, so that `docker-compose.yml` uses the published image.
+
+`DASHBOARD_TAG` in `.env` picks the image. The default, `latest`, is the newest build. A `sha-<short>` tag stays on one build.
+
 ## Required environment
 
 | Variable | Purpose |
