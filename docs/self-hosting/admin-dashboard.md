@@ -75,7 +75,30 @@ docker compose up -d
 
 If you set up the dashboard while it was still built on your own server, run `git pull` once before that, so that `docker-compose.yml` uses the published image.
 
-`DASHBOARD_TAG` in `.env` picks the image. The default, `latest`, is the newest build. A `sha-<short>` tag stays on one build.
+The [release notes](https://github.com/VoltiusApp/admin-dashboard/releases) list what changed.
+
+### Choosing a version
+
+`DASHBOARD_TAG` in the dashboard's `.env` picks the image:
+
+| Tag | Meaning |
+|---|---|
+| `latest` | The newest build of the dashboard's `main` branch. Moves on every change. The default. |
+| `stable` | The newest release. |
+| `<version>` | One release, such as `0.2.0`. Never changes. |
+| `sha-<short>` | One exact build. Never changes. |
+
+With `stable`, security fixes reach you with the next release.
+
+```bash
+echo "DASHBOARD_TAG=stable" >> .env
+docker compose pull
+docker compose up -d
+```
+
+If `docker compose pull` can't find the tag, check the spelling before you run `up`. Otherwise Compose builds the image from your checkout and gives it that name.
+
+Before you go from `latest` to `stable`, make sure the newest release isn't older than what you run. The dashboard keeps no data, so you can go back to an older version at any time.
 
 ## Required environment
 
