@@ -152,6 +152,41 @@ Two more things to know before the first user enrols:
 - Rolling the server back to a version from before two-factor makes it ignore the second factor: enrolled accounts sign in with the password alone until you roll forward again.
 - Users need Voltius 0.54.0 or later for codes and 0.55.0 or later for passkeys. An older app cannot show the step: on an account that only has passkeys, 0.54.0 accepts a recovery code and nothing else.
 
+### Sign-in providers
+
+People can sign in with Google, GitHub or your own OpenID Connect provider, such as Keycloak, Authentik, Authelia, Pocket ID, Okta or Microsoft Entra ID. Each one appears in the app once its variables are set. This is free, like everything else on a self-hosted server.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SERVER_PUBLIC_URL` | unset | The address apps use to reach this server, for example `https://api.example.com`. Required for every provider. |
+| `OIDC_ISSUER_URL` | unset | Your provider's issuer: the address in front of `/.well-known/openid-configuration`. It must use `https`. |
+| `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | unset | The client you created for Voltius at that provider. |
+| `OIDC_NAME` | `SSO` | What the app calls your provider, as in **Continue with Acme**. |
+| `OIDC_CA_FILE` | unset | Only when your provider's certificate comes from your own certificate authority: the path, inside the container, of that authority's certificate in PEM format. Mount the file into the container. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | unset | A Google OAuth client of the type "Web application". |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | unset | A GitHub OAuth app. |
+
+At the provider, create a confidential client and allow this redirect address, with your own `SERVER_PUBLIC_URL` in front:
+
+```text
+https://api.example.com/v1/auth/external/callback
+```
+
+Your own provider must send an email address for each person, through the `openid email` scopes. The server does not take the provider's word that an address is verified: if it can send email, people confirm their address as they would after a password sign-up. For Microsoft Entra ID, use the issuer with your tenant ID (`https://login.microsoftonline.com/<tenant ID>/v2.0`), not the one with `common`.
+
+With `REGISTRATION_ENABLED=false`, a provider signs in existing accounts only; new people need an invitation or an enrolment link.
+
+To move to another provider, change the variables. At the next sign-in, people enter their master password or recovery key once to connect the new one. The new provider must give the same email address as the person's Voltius account, otherwise Voltius offers to create a new, empty account. Someone whose address differs can sign in with their master password or recovery key and connect the new provider under **Settings > Account**.
+
+The server refuses to start when a provider's id, secret or issuer is missing while another is set, when `SERVER_PUBLIC_URL` is missing while a provider is set, or when it can't read the file in `OIDC_CA_FILE`. It does start when your own provider is down: signing in with it then shows an error, and passwords keep working.
+
+!!! note "A provider does not open the vault"
+    It only proves who someone is, and the server never receives a key. On a new device, people still enter their master password or recovery key, or approve the sign-in from a device that is already signed in. Resetting someone's password at the provider does not give access to their vault.
+
+    An account that already exists with the same email address is connected only after its master password or recovery key is entered, and the second factor where it is on.
+
+The buttons show in the desktop app. Google and GitHub need Voltius 0.102.0 or later, your own provider 0.103.0 or later. `GET /v1/meta` lists what the server offers as `external_sign_in`, and the name of your own provider as `oidc_name`. If your setup is older than the feature, update the server image and copy the lines from the current [`compose.yml`](https://github.com/VoltiusApp/server/blob/main/compose.yml).
+
 ### Rate limits
 
 The defaults are fine for most deployments. Limits keyed per IP depend on `TRUSTED_PROXIES` being right behind a proxy. The seven limits can also be changed in the [admin dashboard](admin-dashboard.md#settings). A change applies from the next request, whether memory or the database decides; there it has to be a whole number from 1 to 1,000,000. `RATE_LIMIT_SHORT_SOURCE` stays in `.env`.
