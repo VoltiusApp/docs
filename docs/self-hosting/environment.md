@@ -175,16 +175,16 @@ Your own provider must send an email address for each person, through the `openi
 
 With `REGISTRATION_ENABLED=false`, a provider signs in existing accounts only; new people need an invitation or an enrolment link.
 
-To move to another provider, change the variables. At the next sign-in, people enter their master password once to connect the new one.
+To move to another provider, change the variables. At the next sign-in, people enter their master password or recovery key once to connect the new one. Both providers must give the same email address for that person, otherwise Voltius offers to create a new, empty account. Someone whose address differs can sign in with their master password and connect the new provider under **Settings > Account**.
 
-The server refuses to start when a provider's id, secret or issuer is missing while another is set. It does start when your own provider is down: signing in with it then shows an error, and passwords keep working.
+The server refuses to start when a provider's id, secret or issuer is missing while another is set, when `SERVER_PUBLIC_URL` is missing while a provider is set, or when it can't read the file in `OIDC_CA_FILE`. It does start when your own provider is down: signing in with it then shows an error, and passwords keep working.
 
 !!! note "A provider does not open the vault"
     It only proves who someone is, and the server never receives a key. On a new device, people still enter their master password or recovery key, or approve the sign-in from a device that is already signed in. Resetting someone's password at the provider does not give access to their vault.
 
-    An account that already exists with the same email address is connected only after its password is entered.
+    An account that already exists with the same email address is connected only after its master password or recovery key is entered, and the second factor where it is on.
 
-The buttons show in the desktop app. Google and GitHub need Voltius 0.102.0 or later. `GET /v1/meta` lists what the server offers as `external_sign_in`. If your compose file is older than the feature, copy the lines from the current [`compose.yml`](https://github.com/VoltiusApp/server/blob/main/compose.yml).
+The buttons show in the desktop app. Google and GitHub need Voltius 0.102.0 or later, your own provider 0.103.0 or later. `GET /v1/meta` lists what the server offers as `external_sign_in`, and the name of your own provider as `oidc_name`. If your setup is older than the feature, update the server image and copy the lines from the current [`compose.yml`](https://github.com/VoltiusApp/server/blob/main/compose.yml).
 
 ### Rate limits
 
