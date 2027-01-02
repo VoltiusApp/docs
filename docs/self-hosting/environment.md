@@ -34,6 +34,7 @@ There is no `SELF_HOSTED` flag to set. The absence of Stripe configuration *is* 
 |---|---|---|
 | `DATABASE_URL` | bundled Postgres | Postgres connection string. |
 | `POSTGRES_IMAGE_TAG` | `16-alpine` | Tag of the bundled `postgres` image. Changing the major version does not upgrade an existing data volume — Postgres refuses to start on it. |
+| `SERVER_TAG` | `latest` | Tag of the server image, such as `stable` or `0.2.0`. See [Choosing a version](quickstart.md#choosing-a-version). |
 | `HOST_PORT` | `14372` | Host port to expose. |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `voltius` / `voltius` / `voltius` | Credentials and database name of the bundled Postgres; `DATABASE_URL` is built from them. |
 | `DATABASE_MAX_CONNECTIONS` | `10` | Connections the server keeps open to Postgres. Anything other than a positive whole number means `10`. With [several instances](#several-instances), Postgres' `max_connections` must cover all of them. |
