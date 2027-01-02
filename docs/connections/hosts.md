@@ -19,6 +19,10 @@ The default landing tab. One card per saved connection.
 - **Tags** — filter by one or more tags.
 - **Sort** — by name or creation date.
 
+Once you have [folders](../organization/folders-tags.md), a button next to **Sort** shows the hosts from all folders. They appear below the folders, each with its folder's name. The button is off by default.
+
+Filtering by text or tag at the top level looks in every folder, whether that button is on or off. Inside a folder it only looks at that folder.
+
 ## Card actions
 
 Each card has inline **Delete**, **Edit** and **Open in SFTP** buttons, and its terminal preview connects; right-click for the full context menu:
