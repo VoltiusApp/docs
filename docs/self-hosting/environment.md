@@ -175,7 +175,7 @@ Your own provider must send an email address for each person, through the `openi
 
 With `REGISTRATION_ENABLED=false`, a provider signs in existing accounts only; new people need an invitation or an enrolment link.
 
-To move to another provider, change the variables. At the next sign-in, people enter their master password or recovery key once to connect the new one. Both providers must give the same email address for that person, otherwise Voltius offers to create a new, empty account. Someone whose address differs can sign in with their master password and connect the new provider under **Settings > Account**.
+To move to another provider, change the variables. At the next sign-in, people enter their master password or recovery key once to connect the new one. The new provider must give the same email address as the person's Voltius account, otherwise Voltius offers to create a new, empty account. Someone whose address differs can sign in with their master password or recovery key and connect the new provider under **Settings > Account**.
 
 The server refuses to start when a provider's id, secret or issuer is missing while another is set, when `SERVER_PUBLIC_URL` is missing while a provider is set, or when it can't read the file in `OIDC_CA_FILE`. It does start when your own provider is down: signing in with it then shows an error, and passwords keep working.
 
