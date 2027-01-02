@@ -103,16 +103,26 @@ Before you go from `latest` to `stable`, make sure the newest release isn't olde
 Set `SERVER_TAG` to the older version and run `docker compose up -d`. This doesn't undo database migrations, and an older server may not work with the newer database. So make a dump before each update:
 
 ```bash
-docker compose exec -T db pg_dump -U voltius -Fc voltius > voltius.dump
+docker compose exec -T db pg_dump -U voltius -Fc voltius > voltius-$(date +%F-%H%M).dump
 ```
 
-If the older server has problems with the database, load the dump. Everything since then is lost:
+The date and time in the name keep a second dump from overwriting the first.
+
+If the older server has problems with the database, load the dump. Everything since then is lost.
+
+First check that the dump can be read, with the name of your file:
+
+```bash
+docker compose exec -T db pg_restore -f /dev/null < voltius-2027-01-02-1430.dump
+```
+
+If this prints an error, the file is empty or cut off. Stop here, because the next commands delete the current database. If it prints nothing, load the dump:
 
 ```bash
 docker compose stop server
 docker compose exec -T db dropdb -U voltius --force voltius
 docker compose exec -T db createdb -U voltius voltius
-docker compose exec -T db pg_restore -U voltius -d voltius < voltius.dump
+docker compose exec -T db pg_restore -U voltius -d voltius < voltius-2027-01-02-1430.dump
 docker compose up -d
 ```
 
