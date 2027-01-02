@@ -9,7 +9,7 @@ icon: lucide/building-2
 
 Members sign in to Voltius with the accounts your company already manages, through any OpenID Connect provider: Microsoft Entra ID, Okta, Google Workspace, Keycloak, Authentik and others. SAML is not supported.
 
-You need a Voltius version newer than 0.102.0, and the Owner role to change anything here. Signing in with the company works in the desktop app.
+You need Voltius 0.103.0 or later, and the Owner role to change anything here. Signing in with the company works in the desktop app.
 
 ## Setting it up
 
